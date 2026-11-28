@@ -499,10 +499,20 @@ armyBtn.textContent = 'Shadow army';
 armyBtn.style.cssText =
   'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:9px 18px;border-radius:999px;border:1px solid #4b3f8f;background:#15122f;color:#ece7ff;font:inherit;font-size:14px;cursor:pointer;';
 armyBtn.style.bottom = '16px';
+armyBtn.style.left = 'auto';
+armyBtn.style.right = '10px';
+armyBtn.style.transform = 'none';
+armyBtn.style.fontSize = '12px';
+armyBtn.style.padding = '6px 10px';
   document.body.appendChild(armyBtn);
 const followBtn = document.createElement('button');
 followBtn.style.cssText = armyBtn.style.cssText;
 followBtn.style.bottom = '64px';
+followBtn.style.left = 'auto';
+followBtn.style.right = '10px';
+followBtn.style.transform = 'none';
+followBtn.style.fontSize = '12px';
+followBtn.style.padding = '6px 10px';
 followBtn.textContent = '➕ Follow r/umbradaily_dev';
 
 followBtn.onclick = () => {
@@ -512,6 +522,11 @@ document.body.appendChild(followBtn);
 const shareBtn = document.createElement('button');
 shareBtn.textContent = '💬 Post my clear in comments';
 shareBtn.style.bottom = '112px';
+shareBtn.style.left = 'auto';
+shareBtn.style.right = '10px';
+shareBtn.style.transform = 'none';
+shareBtn.style.fontSize = '12px';
+shareBtn.style.padding = '6px 10px';
 shareBtn.style.cssText = armyBtn.style.cssText;
 shareBtn.onclick = async () => {
   const text = "I cleared today's gate! My rank was S, my streak is growing, and I added 1 more shadow to my army. Can you beat me?";
