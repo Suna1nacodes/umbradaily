@@ -523,14 +523,6 @@ shareBtn.onclick = async () => {
   }
 };
 document.body.appendChild(shareBtn);
-const armyShowBtn = document.createElement('button');
-armyShowBtn.textContent = '👥 Shadow army';
-armyShowBtn.style.cssText = shareBtn.style.cssText;
-armyShowBtn.style.bottom = '160px';
-armyShowBtn.onclick = () => {
-  armyBtn.click();
-};
-document.body.appendChild(armyShowBtn);
 const armyPanel = document.createElement('div');
 armyPanel.style.cssText =
   'position:fixed;inset:0;z-index:20;display:none;overflow:auto;padding:24px 16px;box-sizing:border-box;background:rgba(13,11,34,0.98);color:#ece7ff;text-align:center;';
