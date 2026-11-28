@@ -1,26 +1,42 @@
-## Devvit Three.js Starter
+# Shadow Match - Daily Gate
 
-A starter to build web applications on Reddit's developer platform
+A daily 3D shadow puzzle game for Reddit, built with Devvit Web.
 
-- [Devvit](https://developers.reddit.com/): A way to build and deploy immersive games on Reddit
-- [Vite](https://vite.dev/): For compiling the webView
-- [Three.js](https://threejs.org/): For 3D animations and physics
-- [Express](https://expressjs.com/): For backend logic
-- [TypeScript](https://www.typescriptlang.org/): For type safety
+Every day a new gate opens. Inside is one 3D relic and one target silhouette.
+Rotate the relic until its shadow fits the target. A clean clear extracts
+that shadow into your personal shadow army, and your rank, level and streak grow.
 
-## Getting Started
+## How to play
+1. Open the daily post
+2. Drag to rotate the relic
+3. Match the shadow to the target silhouette
+4. Clear the gate to earn XP, rank, streak, and 1 shadow
+5. Come back tomorrow for a new gate
 
-> Make sure you have Node 22 downloaded on your machine before running!
+## Features
+- Daily gate - new relic + silhouette every day
+- Rank system E to S, based on accuracy + clear time
+- Level + XP + streak system
+- Shadow army - collected shadows in a grid
+- User flair - Lv + Rank shown on Reddit
+- Share your clear to comments
+- Follow the subreddit from the result card
 
-1. Run `npm create devvit@latest --template=threejs`
-2. Go through the installation wizard. You will need to create a Reddit account and connect it to Reddit developers
-3. Copy the command on the success page into your terminal
+## Tech
+- Devvit Web + Interactive Posts
+- Three.js for 3D relic + live shadow
+- TypeScript + Vite
 
-## Commands
+## Run it
+```bash
+npm i-
+npm run dev
 
-- `npm run dev`: Starts a development server where you can develop your application live on Reddit.
-- `npm run build`: Builds your client and server projects
-- `npm run deploy`: Uploads a new version of your app
-- `npm run launch`: Publishes your app for review
-- `npm run login`: Logs your CLI into Reddit
-- `npm run type-check`: Type checks, lints, and prettifies your app
+```
+
+## Demo
+- Subreddit: [r/umbradaily_dev](https://www.reddit.com/r/umbradaily_dev/)
+- Demo post: [Play the demo on Reddit](https://www.reddit.com/r/umbradaily_dev/?playtest=umbradaily)
+
+## Hackathon
+Built for Reddit's Game of the Day Hackathon 2026.
