@@ -366,6 +366,16 @@ resultPill.addEventListener('click', () => {
 document.body.appendChild(resultPill);
 
 function showCard(info: PlayerInfo | null, seconds: number | null) {
+const quest1 = (seconds ?? 999) < 30;
+const quest2 = info?.rank === 'S';
+const quest3 = true; // no hint button in game, so always true
+const questsDone = (quest1 ? 1 : 0) + (quest2 ? 1 : 0) + (quest3 ? 1 : 0);
+const questsHtml = `<div style="margin-top:10px; text-align:left; font-size:13px;">
+  <div>${quest1 ? '✅' : '⬜'} ⚡ Speed Demon - Clear in under 30s</div>
+  <div>${quest2 ? '✅' : '⬜'} 🎯 Perfect Match - Rank S</div>
+  <div>${quest3 ? '✅' : '⬜'} 👁️ No Hints - No hints used</div>
+  <div style="margin-top:4px;">Quests: ${questsDone}/3 - +${questsDone * 10} XP bonus</div>
+</div>`;
   let html =
     '<div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;opacity:0.85">' +
     '<span>Gate cleared</span>' +
@@ -400,7 +410,8 @@ function showCard(info: PlayerInfo | null, seconds: number | null) {
       info.best +
       ' \u00b7 Shadows collected: ' +
       info.clears +
-      '</div>';
+      '</div>' +
+      questsHtml;
   } else {
     html +=
       '<div style="font-size:24px;font-weight:700;margin:8px 0">Nice work!</div>' +
