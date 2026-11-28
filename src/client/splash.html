@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, width=device-width, height=device-height, user-scalable=0"
+    />
+    <link rel="stylesheet" type="text/css" href="splash.css" />
+    <title>Umbra Daily</title>
+  </head>
+  <body class="app">
+    <main class="card">
+      <svg class="art" viewBox="0 0 240 120" role="img" aria-label="A relic casting a shadow on a wall">
+        <rect x="130" y="8" width="100" height="104" rx="8" fill="#2a2550" />
+        <path d="M158 92 L158 52 L176 52 L176 70 L206 70 L206 92 Z" fill="#c4a0ff" opacity="0.55" />
+        <path d="M150 96 L150 56 L170 56 L170 74 L200 74 L200 96 Z" fill="#05040f" opacity="0.85" />
+        <rect x="30" y="52" width="56" height="16" rx="3" fill="#8b5cf6" />
+        <rect x="62" y="24" width="16" height="48" rx="3" fill="#a78bfa" />
+        <circle cx="34" cy="40" r="14" fill="#7c3aed" />
+        <path d="M52 100 L66 74 L80 100 Z" fill="#6d28d9" />
+      </svg>
+      <p class="gate" id="gate"></p>
+      <h1 class="title">Umbra Daily</h1>
+      <p class="hint">Turn the relic until its shadow fills the glowing shape.</p>
+      <button class="start-button" id="start-button">Play today’s gate</button>
+      <p class="stats" id="stats"></p>
+    </main>
+    <script type="module" src="splash.ts" defer></script>
+  </body>
+</html>
