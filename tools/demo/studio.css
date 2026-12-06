@@ -1,0 +1,547 @@
+/* A 16:9 stage for the trailer: a twilight sky, the live game in a phone that the camera moves
+   around, kinetic captions, and lamp-lit title and end cards. Same palette as the game. */
+@font-face {
+  font-family: 'Fraunces Variable';
+  src: url('/fraunces-latin-full-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Outfit Variable';
+  src: url('/outfit-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: block;
+}
+
+:root {
+  --night-950: #0b0720;
+  --night-900: #140d2e;
+  --night-800: #1f1645;
+  --night-700: #2d2260;
+  --night-200: #d9d1f5;
+  --night-400: #a194d1;
+  --night-50: #f7f4ff;
+  --lamp-100: #fff6e0;
+  --lamp-200: #ffe3a8;
+  --lamp-300: #ffd27a;
+  --lamp-400: #ffb43c;
+  --lamp-600: #e3801c;
+  --lamp-700: #b85a12;
+  --iris: #7c5cf0;
+  --ink: #1c1238;
+  --display: 'Fraunces Variable', Georgia, serif;
+  --ui: 'Outfit Variable', system-ui, sans-serif;
+  --axes: 'SOFT' 100, 'WONK' 0;
+  --camera: cubic-bezier(0.65, 0, 0.25, 1);
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+
+html,
+body {
+  width: 1536px;
+  height: 864px;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  position: relative;
+  background: linear-gradient(180deg, var(--night-800), var(--night-950));
+  color: var(--night-50);
+  font-family: var(--ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- The sky ---------- */
+
+.sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.nebula {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(40px);
+}
+
+.nebula-a {
+  top: -260px;
+  left: -200px;
+  width: 1100px;
+  height: 800px;
+  background: radial-gradient(closest-side, rgb(124 92 240 / 0.42), transparent);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+
+.nebula-b {
+  right: -300px;
+  bottom: -320px;
+  width: 1000px;
+  height: 760px;
+  background: radial-gradient(closest-side, rgb(244 63 125 / 0.2), transparent);
+  animation: drift 22s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes drift {
+  to {
+    translate: 120px 60px;
+  }
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 120px 90px, #fff, transparent),
+    radial-gradient(1px 1px at 340px 210px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 610px 70px, #d9d1f5, transparent),
+    radial-gradient(1px 1px at 780px 160px, #fff, transparent),
+    radial-gradient(2px 2px at 1010px 60px, #fff, transparent),
+    radial-gradient(1px 1px at 1220px 140px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 1420px 260px, #d9d1f5, transparent),
+    radial-gradient(1px 1px at 90px 520px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 260px 760px, #fff, transparent),
+    radial-gradient(1px 1px at 520px 640px, #d9d1f5, transparent),
+    radial-gradient(1px 1px at 1330px 700px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 1480px 560px, #fff, transparent),
+    radial-gradient(1px 1px at 700px 820px, #fff, transparent),
+    radial-gradient(1px 1px at 1120px 800px, #d9d1f5, transparent);
+  opacity: 0.7;
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* Lamplight sweeping down from the upper left */
+.beam {
+  position: absolute;
+  top: -300px;
+  left: -200px;
+  width: 1700px;
+  height: 760px;
+  background: linear-gradient(100deg, rgb(255 180 60 / 0.16), rgb(255 180 60 / 0.04) 55%, transparent 75%);
+  clip-path: polygon(0 30%, 100% 62%, 100% 100%, 0 52%);
+  transform-origin: 0 40%;
+  rotate: 16deg;
+  filter: blur(18px);
+  animation: sway 9s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+  to {
+    rotate: 19deg;
+  }
+}
+
+.motes span {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--lamp-300);
+  box-shadow: 0 0 8px rgb(255 180 60 / 0.9);
+  opacity: 0;
+  animation: float var(--time) linear var(--delay) infinite;
+}
+
+@keyframes float {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--dx) -260px;
+  }
+}
+
+/* ---------- Brand ---------- */
+
+.brand {
+  position: absolute;
+  top: 48px;
+  left: 112px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font: 800 32px / 1 var(--display);
+  font-variation-settings: var(--axes);
+  color: var(--lamp-300);
+  transition: opacity 500ms ease-out;
+}
+
+.brand-mark {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--lamp-200);
+  box-shadow: 0 0 16px 4px rgb(255 180 60 / 0.8);
+}
+
+/* ---------- Captions ---------- */
+
+.caption {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 112px;
+  width: 640px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+}
+
+.caption-title {
+  margin: 0;
+  font: 800 84px / 1 var(--display);
+  font-variation-settings: var(--axes);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.caption-title .word {
+  display: inline-block;
+  opacity: 0;
+  translate: 0 28px;
+  filter: blur(8px);
+  transition:
+    opacity 420ms var(--ease-out),
+    translate 520ms var(--ease-out),
+    filter 420ms var(--ease-out);
+  transition-delay: calc(var(--i) * 70ms);
+}
+
+.caption-title.is-in .word {
+  opacity: 1;
+  translate: 0 0;
+  filter: blur(0);
+}
+
+.caption-title.is-out .word {
+  opacity: 0;
+  translate: 0 -14px;
+  filter: blur(6px);
+  transition-duration: 220ms;
+  transition-delay: calc(var(--i) * 20ms);
+}
+
+.caption-sub {
+  max-width: 22em;
+  margin: 0;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--night-200);
+  opacity: 0;
+  translate: 0 10px;
+  transition:
+    opacity 400ms var(--ease-out),
+    translate 400ms var(--ease-out);
+}
+
+.caption-sub.is-in {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 300ms;
+}
+
+/* ---------- The phone, moved by the camera ---------- */
+
+.rig {
+  position: absolute;
+  inset: 0;
+  perspective: 1800px;
+  pointer-events: none;
+}
+
+.phone {
+  position: absolute;
+  top: 30px;
+  left: 908px;
+  width: 360px;
+  height: 780px;
+  padding: 12px;
+  border-radius: 52px;
+  background: linear-gradient(160deg, #2a2346, #07051a 40%);
+  box-shadow:
+    0 0 0 1.5px rgb(255 255 255 / 0.12),
+    inset 0 0 0 2px rgb(255 255 255 / 0.06),
+    0 50px 100px -24px rgb(0 0 0 / 0.85),
+    0 0 140px -20px rgb(255 180 60 / 0.4);
+  pointer-events: auto;
+  transform-origin: 50% 35%;
+  transition:
+    transform 1100ms var(--camera),
+    opacity 700ms ease-out;
+}
+
+.phone iframe {
+  display: block;
+  width: 360px;
+  height: 780px;
+  border: 0;
+  border-radius: 40px;
+  background: var(--night-950);
+}
+
+/* Camera shots. Only flat shots are used while the finger is on the screen. */
+[data-shot='away'] .phone {
+  transform: translate3d(520px, 60px, 0) rotateY(-24deg);
+  opacity: 0;
+}
+
+[data-shot='tilt'] .phone {
+  transform: translate3d(-20px, 0, 0) rotateY(-16deg) rotateX(4deg) rotateZ(1.5deg);
+}
+
+[data-shot='right'] .phone {
+  transform: none;
+}
+
+[data-shot='close'] .phone {
+  transform: translate3d(-60px, 20px, 0) scale(1.42);
+}
+
+[data-shot='center'] .phone {
+  transform: translate3d(-320px, 0, 0);
+}
+
+[data-shot='center'] .caption,
+[data-shot='center'] .brand {
+  opacity: 0;
+}
+
+.caption {
+  transition: opacity 400ms ease-out;
+}
+
+/* ---------- Where the finger is ---------- */
+
+.touch {
+  position: absolute;
+  z-index: 5;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border: 2.5px solid rgb(255 227 168 / 0.95);
+  border-radius: 50%;
+  background: rgb(255 210 122 / 0.25);
+  box-shadow: 0 0 22px rgb(255 180 60 / 0.6);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 160ms ease-out,
+    scale 160ms ease-out;
+}
+
+.touch[data-visible] {
+  opacity: 1;
+}
+
+.touch[data-down] {
+  scale: 0.8;
+  background: rgb(255 210 122 / 0.45);
+}
+
+/* A burst of lamplight for big moments */
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: radial-gradient(circle at 72% 38%, rgb(255 246 224 / 0.75), rgb(255 180 60 / 0.25) 40%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flash.is-on {
+  animation: flash 900ms ease-out both;
+}
+
+@keyframes flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- Title and end cards ---------- */
+
+.card {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(70% 60% at 50% 42%, rgb(124 92 240 / 0.28), transparent 70%),
+    var(--night-950);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms ease-out;
+}
+
+.card[data-visible] {
+  opacity: 1;
+}
+
+.card-lamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1200px;
+  height: 700px;
+  translate: -50% -62%;
+  background: radial-gradient(closest-side, rgb(255 180 60 / 0.4), transparent);
+  opacity: 0;
+}
+
+/* A paper screen lights up, and the name comes into focus on it like a shadow */
+.card-screen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 980px;
+  height: 330px;
+  border: 12px solid var(--night-700);
+  border-radius: 34px;
+  background:
+    radial-gradient(70% 90% at 45% 38%, var(--lamp-100), var(--lamp-300) 55%, #e9875a);
+  box-shadow:
+    inset 0 0 0 3px var(--lamp-600),
+    inset 0 0 80px rgb(110 30 50 / 0.35),
+    0 0 120px -10px rgb(255 180 60 / 0.55),
+    0 40px 80px -30px rgb(0 0 0 / 0.9);
+  filter: brightness(0.12) saturate(0.5);
+}
+
+.card-wordmark {
+  margin: 0;
+  font: 900 168px / 1 var(--display);
+  font-variation-settings: var(--axes);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  opacity: 0;
+  filter: blur(18px);
+  scale: 1.12;
+}
+
+.card-line {
+  position: relative;
+  margin: 44px 0 0;
+  font: 700 46px / 1.1 var(--display);
+  font-variation-settings: var(--axes);
+  color: var(--lamp-200);
+  opacity: 0;
+}
+
+.card-cta {
+  position: relative;
+  margin: 26px 0 0;
+  padding: 16px 34px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--lamp-300), var(--lamp-400) 60%);
+  box-shadow:
+    0 6px 0 var(--lamp-700),
+    0 16px 40px -10px rgb(255 180 60 / 0.6);
+  color: #2a1400;
+  font: 800 30px / 1 var(--ui);
+  opacity: 0;
+}
+
+.card-cta:empty {
+  display: none;
+}
+
+.card-meta {
+  position: relative;
+  margin: 26px 0 0;
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--night-400);
+  opacity: 0;
+}
+
+.card.is-lit .card-screen {
+  animation: lamp-on 1500ms var(--ease-out) both;
+}
+
+.card.is-lit .card-lamp {
+  animation: glow-on 1500ms var(--ease-out) both;
+}
+
+.card.is-lit .card-wordmark {
+  animation: focus 1300ms var(--ease-out) 450ms both;
+}
+
+.card.is-lit .card-line {
+  animation: rise 700ms var(--ease-out) 1300ms both;
+}
+
+.card.is-lit .card-cta {
+  animation: rise 700ms var(--ease-out) 1700ms both;
+}
+
+.card.is-lit .card-meta {
+  animation: rise 700ms var(--ease-out) 2000ms both;
+}
+
+@keyframes lamp-on {
+  0% {
+    filter: brightness(0.12) saturate(0.5);
+  }
+  18% {
+    filter: brightness(0.7) saturate(0.9);
+  }
+  26% {
+    filter: brightness(0.35) saturate(0.7);
+  }
+  100% {
+    filter: brightness(1) saturate(1);
+  }
+}
+
+@keyframes glow-on {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes focus {
+  to {
+    opacity: 0.94;
+    filter: blur(0);
+    scale: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+}

@@ -1,14 +1,218 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, width=device-width, height=device-height, user-scalable=0"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Umbra Daily</title>
+    <link rel="stylesheet" href="game.css" />
   </head>
   <body>
+    <svg width="0" height="0" class="visually-hidden" aria-hidden="true">
+      <defs>
+        <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M9.6 9.3a2.5 2.5 0 0 1 4.9.7c0 1.7-2.5 2.2-2.5 3.8" /><path d="M12 17.2v.1" /></symbol>
+        <symbol id="i-sound-on" viewBox="0 0 24 24"><path d="M4 10v4h3.5L12 18V6L7.5 10z" /><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.5 7.5 0 0 1 0 10.4" /></symbol>
+        <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M4 10v4h3.5L12 18V6L7.5 10z" /><path d="M16 9.5l5 5M21 9.5l-5 5" /></symbol>
+        <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" /></symbol>
+        <symbol id="i-board" viewBox="0 0 24 24"><path d="M4 20V12h5v8M9 20V6h6v14M15 20v-5h5v5M3 20h18" /></symbol>
+        <symbol id="i-army" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" /></symbol>
+        <symbol id="i-result" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5v1.5A3 3 0 0 0 8 10.5M16 6h3v1.5a3 3 0 0 1-3 3M12 13v4M8.5 20h7" /></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+        <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 14.5l6-6 6 6" /></symbol>
+        <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6" /></symbol>
+        <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6" /></symbol>
+        <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6" /></symbol>
+        <symbol id="i-spin-left" viewBox="0 0 24 24"><path d="M5 9.5A7.5 7.5 0 1 1 6 16" /><path d="M4.5 4.5v5h5" /></symbol>
+        <symbol id="i-spin-right" viewBox="0 0 24 24"><path d="M19 9.5A7.5 7.5 0 1 0 18 16" /><path d="M19.5 4.5v5h-5" /></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></symbol>
+        <symbol id="i-open" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" /></symbol>
+        <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" /></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5M9.5 2.5h5" /></symbol>
+        <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c.5 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.3 2-4.3.3 1.6 1 2.6 2 3 0-3.2.4-6 1-8.7z" /></symbol>
+      </defs>
+    </svg>
+
+    <div class="stage" id="stage" tabindex="0" role="application" aria-roledescription="3D puzzle" aria-label="The relic. Drag or use the arrow keys to turn it." aria-describedby="controls-help"></div>
+    <p id="controls-help" class="visually-hidden">Arrow keys turn and tilt the relic. Hold Shift to turn slowly.</p>
+
+    <main class="game" id="game" aria-busy="true">
+      <header class="topbar">
+        <div class="brand">
+          <h1 class="wordmark">Umbra</h1>
+          <p class="gate-meta">
+            <span class="gate-chip" id="gate-label">Gate</span>
+            <span class="difficulty" id="difficulty" data-level="1">
+              <span class="pips" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span id="difficulty-label"></span>
+            </span>
+          </p>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-button" id="help-button" type="button" aria-label="How to play" aria-haspopup="dialog">
+            <svg aria-hidden="true"><use href="#i-help" /></svg>
+          </button>
+          <button class="icon-button" id="sound-button" type="button" aria-label="Sound" aria-pressed="true">
+            <svg aria-hidden="true"><use id="sound-icon" href="#i-sound-on" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="banner" id="banner" hidden>
+        <p id="banner-text"></p>
+        <button class="banner-action" id="banner-action" type="button" hidden></button>
+      </div>
+
+      <section class="readout" aria-label="Your progress">
+        <div class="readout-time">
+          <svg class="readout-icon" aria-hidden="true"><use href="#i-clock" /></svg>
+          <span class="visually-hidden">Time</span>
+          <span class="readout-value" id="timer">0:00</span>
+          <span class="penalty" id="penalty" hidden></span>
+        </div>
+        <div class="readout-match">
+          <div class="readout-row">
+            <span class="readout-label" id="match-label">Match</span>
+            <span class="readout-value" id="match-value">0%</span>
+          </div>
+          <div class="meter" aria-hidden="true">
+            <div class="meter-fill" id="meter-fill"></div>
+            <div class="meter-goal" id="meter-goal"><svg><use href="#i-star" /></svg></div>
+          </div>
+          <span class="meter-note" id="meter-note">Clears at 85%</span>
+        </div>
+      </section>
+
+      <div class="middle">
+        <p class="coach" id="coach">Drag anywhere to turn the relic</p>
+        <p class="callout" id="callout" hidden>
+          <svg class="callout-icon" aria-hidden="true"><use id="callout-icon" href="#i-right" /></svg>
+          <span id="callout-text"></span>
+        </p>
+      </div>
+
+      <div class="dock">
+        <div class="pad" id="pad" role="group" aria-label="Turn the relic one step">
+          <button type="button" class="pad-button spin-only" data-move="spin-left" aria-label="Spin left" title="Spin left"><svg aria-hidden="true"><use href="#i-spin-left" /></svg></button>
+          <button type="button" class="pad-button" data-move="tilt-up" aria-label="Tilt up" title="Tilt up"><svg aria-hidden="true"><use href="#i-up" /></svg></button>
+          <button type="button" class="pad-button spin-only" data-move="spin-right" aria-label="Spin right" title="Spin right"><svg aria-hidden="true"><use href="#i-spin-right" /></svg></button>
+          <button type="button" class="pad-button" data-move="turn-left" aria-label="Turn left" title="Turn left"><svg aria-hidden="true"><use href="#i-left" /></svg></button>
+          <button type="button" class="pad-button" data-move="tilt-down" aria-label="Tilt down" title="Tilt down"><svg aria-hidden="true"><use href="#i-down" /></svg></button>
+          <button type="button" class="pad-button" data-move="turn-right" aria-label="Turn right" title="Turn right"><svg aria-hidden="true"><use href="#i-right" /></svg></button>
+        </div>
+      </div>
+
+      <nav class="toolbar" aria-label="Game">
+        <button class="tool tool-hint" id="hint-button" type="button">
+          <span class="tool-well"><svg aria-hidden="true"><use href="#i-hint" /></svg><span class="tool-badge" id="hint-count" aria-hidden="true">3</span></span>
+          <span id="hint-label">Hint</span>
+        </button>
+        <button class="tool tool-result" id="result-button" type="button" hidden aria-haspopup="dialog">
+          <span class="tool-well"><svg aria-hidden="true"><use href="#i-result" /></svg></span>
+          <span>Result</span>
+        </button>
+        <button class="tool" id="board-button" type="button" aria-haspopup="dialog">
+          <span class="tool-well"><svg aria-hidden="true"><use href="#i-board" /></svg></span>
+          <span>Leaderboard</span>
+        </button>
+        <button class="tool" id="army-button" type="button" aria-haspopup="dialog">
+          <span class="tool-well"><svg aria-hidden="true"><use href="#i-army" /></svg></span>
+          <span>Army</span>
+        </button>
+      </nav>
+    </main>
+
+    <div class="visually-hidden" id="live" role="status"></div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <dialog class="sheet" id="result-dialog" aria-labelledby="result-title">
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="result-title">Gate cleared</h2>
+        <button class="icon-button" type="button" data-close aria-label="Close result"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+      </div>
+      <div class="sheet-body" id="result-body"></div>
+    </dialog>
+
+    <dialog class="sheet" id="board-dialog" aria-labelledby="board-title">
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="board-title">Leaderboard</h2>
+        <button class="icon-button" type="button" data-close aria-label="Close leaderboard"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Leaderboards">
+        <button class="tab" role="tab" id="tab-daily" aria-selected="true" aria-controls="panel-daily" type="button">Today</button>
+        <button class="tab" role="tab" id="tab-streaks" aria-selected="false" aria-controls="panel-streaks" tabindex="-1" type="button">Streaks</button>
+      </div>
+      <div class="sheet-body">
+        <div role="tabpanel" id="panel-daily" aria-labelledby="tab-daily" tabindex="0"></div>
+        <div role="tabpanel" id="panel-streaks" aria-labelledby="tab-streaks" tabindex="0" hidden></div>
+      </div>
+    </dialog>
+
+    <dialog class="sheet" id="army-dialog" aria-labelledby="army-title">
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="army-title">Shadow army</h2>
+        <button class="icon-button" type="button" data-close aria-label="Close shadow army"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+      </div>
+      <div class="sheet-body" id="army-body"></div>
+    </dialog>
+
+    <dialog class="sheet" id="help-dialog" aria-labelledby="help-title">
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="help-title">How to play</h2>
+        <button class="icon-button" type="button" data-close aria-label="Close how to play"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+      </div>
+      <div class="sheet-body">
+        <svg class="help-art" viewBox="0 0 320 128" role="img" aria-label="A lamp shines past the relic, and the relic’s shadow fills a violet outline on the screen.">
+          <defs>
+            <radialGradient id="art-screen" cx="0.45" cy="0.38" r="0.8">
+              <stop offset="0" class="art-stop-hot" />
+              <stop offset="0.6" class="art-stop-mid" />
+              <stop offset="1" class="art-stop-edge" />
+            </radialGradient>
+            <pattern id="art-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="5" class="art-hatch-line" />
+            </pattern>
+          </defs>
+          <polygon class="art-beam" points="44,56 212,14 212,114 44,72" />
+          <circle class="art-glow" cx="34" cy="64" r="22" />
+          <circle class="art-lamp" cx="34" cy="64" r="10" />
+          <polygon class="art-relic-top" points="108,52 122,45 136,52 122,59" />
+          <polygon class="art-relic-left" points="108,52 122,59 122,77 108,70" />
+          <polygon class="art-relic-right" points="122,59 136,52 136,70 122,77" />
+          <rect class="art-frame" x="206" y="10" width="104" height="108" rx="8" />
+          <rect x="212" y="16" width="92" height="96" rx="4" fill="url(#art-screen)" />
+          <polygon fill="url(#art-hatch)" points="232,36 284,36 284,60 266,60 266,94 232,94" />
+          <polygon class="art-ink" points="232,40 284,40 284,60 266,60 266,94 236,94 236,40" />
+          <rect class="art-spill" x="284" y="44" width="9" height="12" />
+          <polygon class="art-outline" points="232,36 284,36 284,60 266,60 266,94 232,94" />
+          <text class="art-label" x="34" y="100" text-anchor="middle">Lamp</text>
+          <text class="art-label" x="122" y="100" text-anchor="middle">Relic</text>
+        </svg>
+        <ol class="steps">
+          <li><strong>Drag to turn the relic.</strong> Drag anywhere on the screen. Arrow keys work too.</li>
+          <li><strong>Fill the violet outline with its shadow.</strong> Dark shadow inside the outline counts. Pink stripes mean shadow is spilling outside.</li>
+          <li><strong>Hold the fit to clear the gate.</strong> At <span data-clears-at>85%</span>, hold still for a moment and the shadow locks in.</li>
+        </ol>
+        <div class="help-actions">
+          <button class="button-primary" type="button" id="help-start" data-close>Start the gate</button>
+          <button class="button-secondary" type="button" id="join-button" hidden>Join r/</button>
+        </div>
+        <details class="more">
+          <summary>Controls</summary>
+          <dl class="controls-list">
+            <div><dt>Drag</dt><dd>Turn left and right, tilt up and down</dd></div>
+            <div><dt>Arrow keys</dt><dd>Turn and tilt. Hold Shift to go slowly.</dd></div>
+            <div><dt>Step buttons</dt><dd>Move one small step, or hold to keep turning</dd></div>
+            <div><dt>Twist two fingers, scroll, or Q and E</dt><dd>Spin the relic on hard gates</dd></div>
+          </dl>
+        </details>
+        <details class="more">
+          <summary>Scoring and streaks</summary>
+          <p class="help-text">Your rank, from S to E, comes from your time. The clock starts at your first move, and each hint adds 0:15.</p>
+          <p class="help-text">Gates get harder through the week: easy on Monday and Tuesday, medium on Wednesday and Thursday, and hard from Friday to Sunday, when the relic can also spin.</p>
+          <p class="help-text">Clear a gate every day to grow your streak. Each clear adds that day’s shadow to your army.</p>
+        </details>
+      </div>
+    </dialog>
+
     <script type="module" src="game.ts"></script>
   </body>
 </html>

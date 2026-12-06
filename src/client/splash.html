@@ -1,31 +1,35 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, width=device-width, height=device-height, user-scalable=0"
-    />
-    <link rel="stylesheet" type="text/css" href="splash.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Umbra Daily</title>
+    <link rel="stylesheet" href="splash.css" />
   </head>
-  <body class="app">
-    <main class="card">
-      <svg class="art" viewBox="0 0 240 120" role="img" aria-label="A relic casting a shadow on a wall">
-        <rect x="130" y="8" width="100" height="104" rx="8" fill="#2a2550" />
-        <path d="M158 92 L158 52 L176 52 L176 70 L206 70 L206 92 Z" fill="#c4a0ff" opacity="0.55" />
-        <path d="M150 96 L150 56 L170 56 L170 74 L200 74 L200 96 Z" fill="#05040f" opacity="0.85" />
-        <rect x="30" y="52" width="56" height="16" rx="3" fill="#8b5cf6" />
-        <rect x="62" y="24" width="16" height="48" rx="3" fill="#a78bfa" />
-        <circle cx="34" cy="40" r="14" fill="#7c3aed" />
-        <path d="M52 100 L66 74 L80 100 Z" fill="#6d28d9" />
-      </svg>
-      <p class="gate" id="gate"></p>
-      <h1 class="title">Umbra Daily</h1>
-      <p class="hint">Turn the relic until its shadow fills the glowing shape.</p>
-      <button class="start-button" id="start-button">Play today’s gate</button>
-      <p class="stats" id="stats"></p>
+  <body>
+    <main class="card" id="card" aria-busy="true">
+      <figure class="screen">
+        <canvas class="screen-canvas" id="screen" role="img" aria-label="Today’s goal: the outline of a shadow on a lamp-lit wall"></canvas>
+        <figcaption class="screen-rank" id="screen-rank" hidden></figcaption>
+      </figure>
+
+      <div class="intro">
+        <h1 class="wordmark">Umbra Daily</h1>
+        <p class="gate-line">
+          <span id="gate-name">Today’s gate</span>
+          <span class="difficulty" id="difficulty" data-level="1">
+            <span class="pips" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span id="difficulty-label">Easy</span>
+          </span>
+        </p>
+        <p class="pitch" id="pitch">Turn the relic until its shadow fills the outline. Fastest clear wins the day.</p>
+        <div class="actions">
+          <button class="button-primary play" id="play" type="button">Play today’s gate</button>
+          <button class="button-secondary" id="today" type="button" hidden>Go to today’s gate</button>
+        </div>
+        <p class="stats" id="stats" aria-live="polite"></p>
+      </div>
     </main>
-    <script type="module" src="splash.ts" defer></script>
+    <script type="module" src="splash.ts"></script>
   </body>
 </html>

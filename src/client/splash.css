@@ -1,89 +1,229 @@
+@import './tokens.css';
+
 html,
 body {
   height: 100%;
   margin: 0;
 }
 
-body.app {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(ellipse at 50% 0%, #2a1f5c 0%, #0d0b22 70%);
-  color: #ece7ff;
-  font-family: Georgia, 'Times New Roman', serif;
+body {
+  overflow: hidden;
+  background:
+    radial-gradient(60% 70% at 8% 0%, rgb(124 92 240 / 0.35), transparent 70%),
+    radial-gradient(50% 60% at 100% 100%, rgb(244 63 125 / 0.14), transparent 70%),
+    linear-gradient(180deg, var(--night-800), var(--night-950));
+  color: var(--color-text);
+  font: 400 var(--text-body) / 1.5 var(--font-ui);
 }
 
+/* Stacked on phones: the lit wall on top, the invitation below */
 .card {
-  width: 100%;
-  max-width: 420px;
-  padding: 16px 20px;
   box-sizing: border-box;
-  text-align: center;
+  display: grid;
+  grid-template-rows: minmax(8rem, 1fr) auto;
+  gap: var(--space-4);
+  height: 100%;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: var(--space-4);
 }
 
-.art {
-  display: block;
-  width: min(240px, 70%);
-  height: auto;
-  margin: 0 auto 6px;
+@media (min-width: 34rem) {
+  .card {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-5);
+  }
+
+  /* A square wall on wide cards */
+  .screen {
+    justify-self: center;
+    width: min(100%, 26rem);
+    max-height: 100%;
+    aspect-ratio: 1;
+  }
 }
 
-.gate {
+/* ---------- The lit wall, today's goal cast on it ---------- */
+
+.screen {
+  position: relative;
+  min-height: 0;
   margin: 0;
-  font-size: 14px;
-  color: #b9aef0;
+  border: 8px solid var(--night-700);
+  border-radius: var(--radius-l);
+  background: var(--color-screen-edge);
+  box-shadow:
+    inset 0 0 0 2px var(--lamp-600),
+    0 0 0 1px rgb(255 255 255 / 0.08),
+    0 0 50px -6px rgb(255 180 60 / 0.45),
+    0 24px 48px -16px rgb(0 0 0 / 0.8);
+  overflow: hidden;
 }
 
-.title {
-  margin: 2px 0 6px;
-  font-size: 34px;
-  line-height: 1.1;
-  font-weight: 700;
-  letter-spacing: 0.3px;
+/* Absolutely placed, so the canvas's backing size never feeds back into the grid */
+.screen-canvas {
+  position: absolute;
+  inset: 2px;
+  display: block;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  border-radius: calc(var(--radius-l) - 10px);
 }
 
-.hint {
-  margin: 0 auto 14px;
-  max-width: 300px;
-  font-size: 14px;
-  line-height: 1.4;
-  color: #cfc6f5;
+/* The lamp warms up once, when the card first appears */
+@media (prefers-reduced-motion: no-preference) {
+  .screen-canvas {
+    animation: lamp-on 1400ms var(--ease-out) 120ms both;
+  }
+
+  @keyframes lamp-on {
+    from {
+      filter: brightness(0.18) saturate(0.6);
+    }
+    35% {
+      filter: brightness(0.55) saturate(0.8);
+    }
+  }
 }
 
-.start-button {
-  appearance: none;
-  border: 0;
-  cursor: pointer;
-  padding: 12px 28px;
-  border-radius: 999px;
-  font: inherit;
-  font-size: 17px;
-  font-weight: 700;
-  color: #1a1040;
-  background: linear-gradient(180deg, #c4b5fd, #a78bfa);
-  box-shadow: 0 6px 24px rgba(139, 92, 246, 0.45);
-  transition:
-    transform 0.12s ease,
-    box-shadow 0.12s ease;
+@media (prefers-reduced-motion: reduce) {
+  .screen-canvas {
+    animation: fade-in 200ms ease-out both;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
-.start-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 28px rgba(139, 92, 246, 0.6);
+/* Your rank, cast on the wall like a shadow */
+.screen-rank {
+  position: absolute;
+  inset-block-end: var(--space-2);
+  inset-inline-end: var(--space-3);
+  font: 900 4rem / 1 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  color: var(--color-shadow-ink);
+  opacity: 0.88;
 }
 
-.start-button:active {
-  transform: translateY(1px);
+.screen-rank[hidden] {
+  display: none;
 }
 
-.start-button:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 3px;
+/* ---------- The invitation ---------- */
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.wordmark {
+  margin: 0;
+  font: 800 clamp(2.25rem, 8vw, 3.5rem) / 0.95 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.015em;
+  background: linear-gradient(180deg, var(--lamp-200) 10%, var(--lamp-400) 70%, var(--lamp-600));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 rgb(11 7 32 / 0.9)) drop-shadow(0 0 18px rgb(255 180 60 / 0.35));
+  text-wrap: balance;
+}
+
+.gate-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-ui);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.difficulty {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 500;
+}
+
+.pips {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.pips i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-border);
+}
+
+.difficulty[data-level='1'] .pips i:nth-child(-n + 1),
+.difficulty[data-level='2'] .pips i:nth-child(-n + 2),
+.difficulty[data-level='3'] .pips i {
+  background: var(--color-accent-solid);
+  box-shadow: 0 0 6px rgb(255 180 60 / 0.7);
+}
+
+.pitch {
+  max-width: 36ch;
+  margin: var(--space-3) 0 0;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.play {
+  min-width: 11rem;
+}
+
+.actions [hidden] {
+  display: none;
 }
 
 .stats {
-  margin: 12px 0 0;
-  min-height: 18px;
-  font-size: 13px;
-  color: #b9aef0;
+  min-height: calc(2 * 1.45em);
+  max-width: 40ch;
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-caption);
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stats {
+    transition: opacity 300ms ease-out;
+  }
+
+  .card[aria-busy] .stats {
+    opacity: 0;
+  }
+}
+
+/* Short cards: drop the second sentence of breathing room */
+@media (max-height: 26rem) {
+  .card {
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  .pitch {
+    display: none;
+  }
 }
