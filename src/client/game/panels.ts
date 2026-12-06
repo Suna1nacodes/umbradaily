@@ -1,6 +1,6 @@
 // The result card, the leaderboards and the shadow army.
 import type { ArmyEntry, BoardEntry, ChallengeData, GateResult, LeaderboardResponse, PlayerSummary } from '../../shared/api';
-import { HINT_PENALTY_SECONDS, formatClock, generateGate, shadowShapes } from '../../shared/gate';
+import { HINT_PENALTY_SECONDS, formatClock, generateGate, scoredSeconds, shadowShapes } from '../../shared/gate';
 import type { Rank } from '../../shared/gate';
 import { drawFitted, fillShapes, fitCanvas, token } from '../lib/silhouette';
 import { formatCountdown, h, icon, ordinal, plural, shortDate } from './ui';
@@ -46,7 +46,7 @@ function standing(result: GateResult): string {
 
 function challengeLine(result: GateResult, challenge: ChallengeData | null): string | null {
   if (!challenge || challenge.day !== result.day) return null;
-  const yours = result.seconds + result.hints * HINT_PENALTY_SECONDS;
+  const yours = scoredSeconds(result.seconds, result.hints);
   const gap = Math.abs(yours - challenge.seconds);
   if (yours < challenge.seconds) return `You beat u/${challenge.by} by ${formatClock(gap)}.`;
   if (yours === challenge.seconds) return `You tied u/${challenge.by}.`;
@@ -66,7 +66,7 @@ export function renderResult(body: HTMLElement, view: ResultView, handlers: Resu
     h(
       'div',
       { class: 'result-headline' },
-      h('p', { class: 'result-time' }, formatClock(result.seconds)),
+      h('p', { class: 'result-time' }, formatClock(scoredSeconds(result.seconds, result.hints))),
       h('p', { class: 'result-standing' }, standing(result))
     )
   );

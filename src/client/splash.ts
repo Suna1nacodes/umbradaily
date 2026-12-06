@@ -1,7 +1,7 @@
 // The feed card. It stays light: no Three.js here, only the 2D shadow math and a canvas.
 import { navigateToPost, requestExpandedMode } from '@devvit/web/client';
 import type { InitResponse } from '../shared/api';
-import { dayKey, difficultyFor, formatClock, gateNumber, generateGate, msUntilNextGate, shadowShapes } from '../shared/gate';
+import { dayKey, difficultyFor, formatClock, gateNumber, generateGate, msUntilNextGate, scoredSeconds, shadowShapes } from '../shared/gate';
 import type { Difficulty } from '../shared/gate';
 import { api } from './lib/api';
 import { drawFitted, drawGoal, drawScreen, fillShapes, token } from './lib/silhouette';
@@ -82,7 +82,7 @@ function describeCommunity(init: InitResponse): string {
 function describeYou(init: InitResponse): string {
   if (init.result) {
     const practice = init.result.practice ? ' as practice' : '';
-    return `You cleared it${practice} in ${formatClock(init.result.seconds)} with rank ${init.result.rank}.`;
+    return `You cleared it${practice} in ${formatClock(scoredSeconds(init.result.seconds, init.result.hints))} with rank ${init.result.rank}.`;
   }
   const streak = init.player?.streak ?? 0;
   if (streak > 0) return `Your streak is ${streak} ${plural(streak, 'day', 'days')}. Clear today to keep it.`;

@@ -14,6 +14,7 @@ import {
   overlap,
   questsFor,
   rankFor,
+  scoredSeconds,
   shadowMask,
   targetMask,
   wrapAngle,
@@ -458,11 +459,12 @@ async function boot(): Promise<void> {
   }
 
   async function shareResult(result: GateResult): Promise<void> {
-    const text = `I cleared Umbra Daily gate ${result.gateNumber} with rank ${result.rank} in ${formatClock(result.seconds)}. Can you beat it?`;
+    const total = scoredSeconds(result.seconds, result.hints);
+    const text = `I cleared Umbra Daily gate ${result.gateNumber} with rank ${result.rank} in ${formatClock(total)}. Can you beat it?`;
     const data: ChallengeData = {
       by: player?.username ?? 'someone',
       day: result.day,
-      seconds: result.seconds + result.hints * HINT_PENALTY_SECONDS,
+      seconds: total,
       rank: result.rank,
     };
     try {

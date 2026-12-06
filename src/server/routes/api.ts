@@ -362,7 +362,7 @@ api.post('/comment', async (c) => {
     result.hints === 0 ? 'no hints' : result.hints === 1 ? '1 hint' : `${result.hints} hints`;
   const streak = summarise('', player, today()).streak;
   const streakText = !result.practice && streak > 1 ? ` ${streak}-day streak.` : '';
-  const text = `Cleared gate #${result.gateNumber} with rank ${result.rank} in ${formatClock(result.seconds)}, ${hints}.${streakText}`;
+  const text = `Cleared gate #${result.gateNumber} with rank ${result.rank} in ${formatClock(scoredSeconds(result.seconds, result.hints))}, ${hints}.${streakText}`;
 
   try {
     await reddit.submitComment({ id: postId, text, runAs: 'USER' });
