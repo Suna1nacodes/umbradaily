@@ -68,8 +68,9 @@ sent to Reddit (comments, flair, reminders).
 `npm run video` records a trailer under one minute (the hackathon's limit): it plays one gate start
 to finish in headless Chrome and encodes a 1920×1080 MP4 with kinetic captions, Kokoro narration, a
 synthesised score and the game's own sounds. It needs Chrome (or Edge) and ffmpeg; set `CHROME` or
-`FFMPEG` if they are not in the usual places. The first run downloads the Kokoro voice model
-(about 330 MB) from Hugging Face.
+`FFMPEG` if they are not in the usual places. The narration needs Kokoro, which is left out of the
+project's dependencies so installs stay light; add it once with `npm install --no-save kokoro-js`.
+The first run then downloads the voice model (about 330 MB) from Hugging Face.
 
 The narration script is `SCRIPT` in `tools/demo/record-video.mjs`. `KOKORO_VOICE` picks another
 Kokoro voice (default `af_heart`); `VOICE=none` leaves music only. To use a recorded voice instead,

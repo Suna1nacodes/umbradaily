@@ -1,18 +1,25 @@
 // Narration with Kokoro, an open text-to-speech model that runs locally. The first run downloads
 // the model (about 330 MB) from Hugging Face; later runs use the cached copy.
 //
+// kokoro-js is not a project dependency: it brings ONNX Runtime, whose install script fails on CI
+// runners, and only the video needs it. Install it once with: npm install --no-save kokoro-js
+//
 // Usage from the recorder: await speak([{ id, text }], outDir) writes <id>.wav for each line.
 // Usage on its own: node tools/demo/kokoro.mjs "Some words" out.wav
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KokoroTTS } from 'kokoro-js';
 
 const MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
 export const KOKORO_VOICE = process.env.KOKORO_VOICE ?? 'af_heart';
 
 let loading = null;
 function model() {
-  loading ??= KokoroTTS.from_pretrained(MODEL, { dtype: 'fp32', device: 'cpu' });
+  loading ??= import('kokoro-js').then(
+    ({ KokoroTTS }) => KokoroTTS.from_pretrained(MODEL, { dtype: 'fp32', device: 'cpu' }),
+    () => {
+      throw new Error('Kokoro is not installed. Run: npm install --no-save kokoro-js (or set VOICE=none for music only).');
+    }
+  );
   return loading;
 }
 
