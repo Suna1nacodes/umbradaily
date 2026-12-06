@@ -143,7 +143,7 @@ const MIME = {
   '.svg': 'image/svg+xml',
 };
 
-const DEMO_FILES = ['shim.js', 'feed.css', 'feed.js'];
+const DEMO_FILES = ['shim.js', 'feed.css', 'feed.js', 'post.html', 'post.css', 'post.js', 'studio.html', 'studio.css', 'studio.js'];
 const SHIM_TAG = '<script src="/__demo/shim.js"></script>';
 
 function sendFile(res, file, inject) {

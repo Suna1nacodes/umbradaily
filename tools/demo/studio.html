@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Umbra Daily demo studio</title>
+    <link rel="stylesheet" href="/__demo/studio.css" />
+  </head>
+  <body id="studio">
+    <p class="brand">Umbra Daily</p>
+
+    <section class="caption" id="caption" aria-live="polite">
+      <h1 class="caption-title" id="caption-title"></h1>
+      <p class="caption-sub" id="caption-sub"></p>
+    </section>
+
+    <div class="phone">
+      <iframe id="phone" title="Umbra Daily on a phone"></iframe>
+    </div>
+
+    <div class="touch" id="touch" aria-hidden="true"></div>
+
+    <div class="card" id="card" data-visible>
+      <div class="card-glow" aria-hidden="true"></div>
+      <p class="card-wordmark">Umbra Daily</p>
+      <p class="card-line" id="card-line"></p>
+      <p class="card-meta" id="card-meta"></p>
+    </div>
+
+    <script src="/__demo/studio.js"></script>
+  </body>
+</html>

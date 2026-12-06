@@ -54,6 +54,7 @@ the tests, so a clear scores identically everywhere.
 npm install
 npm run dev          # playtest on Reddit (devvit playtest)
 npm run demo         # build, then open http://localhost:5174 for a local demo
+npm run video        # build, then record the demo video to video/umbra-daily-demo.mp4
 npm run test:unit    # gate generation and scoring tests
 npm run test:types   # type check
 npm run lint
@@ -63,6 +64,10 @@ npm run deploy       # type check, lint and upload
 The local demo needs Node 24. Its page lets you open the post as a new player, as a veteran with a
 streak and a full shadow army, logged out, or on an older gate, and it lists what the app would have
 sent to Reddit (comments, flair, reminders).
+
+`npm run video` plays one gate start to finish in headless Chrome and encodes a 1920×1080 MP4 with
+captions. It needs Chrome (or Edge) and ffmpeg; set `CHROME` or `FFMPEG` if they are not in the
+usual places.
 
 ## Demo
 

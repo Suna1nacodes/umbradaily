@@ -1,0 +1,243 @@
+/* A 16:9 stage for recording the demo video: captions on the left, the live game in a phone. */
+@font-face {
+  font-family: 'Big Shoulders Stencil Variable';
+  src: url('/big-shoulders-stencil-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: block;
+}
+
+:root {
+  --night-950: #070a1a;
+  --night-900: #0d1226;
+  --night-200: #c3cadf;
+  --night-400: #8891af;
+  --night-50: #f0f3fc;
+  --lamp-200: #fcd999;
+  --lamp-300: #fbc369;
+  --lamp-600: #c56c21;
+  --display: 'Big Shoulders Stencil Variable', Impact, sans-serif;
+  --ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+
+html,
+body {
+  width: 1536px;
+  height: 864px;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  position: relative;
+  background:
+    radial-gradient(560px 520px at 1100px 432px, rgb(197 108 33 / 0.2), transparent 70%),
+    var(--night-950);
+  color: var(--night-50);
+  font-family: var(--ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+.brand {
+  position: absolute;
+  top: 56px;
+  left: 112px;
+  margin: 0;
+  font: 800 34px / 1 var(--display);
+  color: var(--lamp-300);
+}
+
+/* ---------- Captions ---------- */
+
+.caption {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 112px;
+  width: 620px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  transition:
+    opacity 260ms ease-out,
+    translate 260ms ease-out;
+}
+
+.caption.is-out {
+  opacity: 0;
+  translate: 0 10px;
+}
+
+.caption-title {
+  margin: 0;
+  font: 800 76px / 0.98 var(--display);
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.caption-sub {
+  max-width: 24em;
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.45;
+  color: var(--night-200);
+  text-wrap: pretty;
+}
+
+/* ---------- The phone ---------- */
+
+.phone {
+  position: absolute;
+  top: 30px;
+  left: 908px;
+  width: 360px;
+  height: 780px;
+  padding: 12px;
+  border-radius: 52px;
+  background: #02030a;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.08),
+    0 40px 90px -20px rgb(0 0 0 / 0.7),
+    0 0 120px -30px rgb(247 167 59 / 0.35);
+}
+
+.phone iframe {
+  display: block;
+  width: 360px;
+  height: 780px;
+  border: 0;
+  border-radius: 40px;
+  background: var(--night-950);
+}
+
+/* ---------- Where the finger is ---------- */
+
+.touch {
+  position: absolute;
+  z-index: 5;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border: 2px solid rgb(252 217 153 / 0.9);
+  border-radius: 50%;
+  background: rgb(252 217 153 / 0.22);
+  box-shadow: 0 0 18px rgb(252 217 153 / 0.35);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 160ms ease-out,
+    scale 160ms ease-out;
+}
+
+.touch[data-visible] {
+  opacity: 1;
+}
+
+.touch[data-down] {
+  scale: 0.82;
+  background: rgb(252 217 153 / 0.42);
+}
+
+/* ---------- Title and end cards ---------- */
+
+.card {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--night-950);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms ease-out;
+}
+
+.card[data-visible] {
+  opacity: 1;
+}
+
+.card-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 900px;
+  height: 520px;
+  translate: -50% -58%;
+  background: radial-gradient(closest-side, rgb(247 167 59 / 0.32), transparent);
+  opacity: 0;
+}
+
+.card-wordmark {
+  position: relative;
+  margin: 0;
+  font: 800 200px / 0.9 var(--display);
+  color: var(--lamp-300);
+  filter: brightness(0.2);
+}
+
+.card-line {
+  position: relative;
+  margin: 28px 0 0;
+  font-size: 40px;
+  font-weight: 600;
+  opacity: 0;
+}
+
+.card-meta {
+  position: relative;
+  margin: 14px 0 0;
+  font-size: 24px;
+  color: var(--night-400);
+  opacity: 0;
+}
+
+/* The lamp warms up once per card */
+.card.is-lit .card-wordmark {
+  animation: lamp-on 1600ms var(--ease-out) both;
+}
+
+.card.is-lit .card-glow {
+  animation: glow-on 1600ms var(--ease-out) both;
+}
+
+.card.is-lit .card-line {
+  animation: rise 700ms var(--ease-out) 700ms both;
+}
+
+.card.is-lit .card-meta {
+  animation: rise 700ms var(--ease-out) 950ms both;
+}
+
+@keyframes lamp-on {
+  from {
+    filter: brightness(0.2);
+  }
+  35% {
+    filter: brightness(0.6);
+  }
+  to {
+    filter: brightness(1);
+  }
+}
+
+@keyframes glow-on {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+}

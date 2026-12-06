@@ -14,8 +14,19 @@
     return page + (query ? '?' + query : '');
   }
 
+  // The page that stands for the whole post: the top window, or the phone inside the video studio
+  function appRoot() {
+    var root = window;
+    try {
+      while (root.parent !== root && !root.parent.document.getElementById('studio')) root = root.parent;
+    } catch (error) {
+      // A parent from another origin ends the walk
+    }
+    return root;
+  }
+
   function go(url) {
-    window.top.location.href = url;
+    appRoot().location.href = url;
   }
 
   // The feed card's play button asks Reddit to expand the post; the demo opens the game page.
@@ -37,7 +48,8 @@
     var navigate = message.navigateToUrl || (message.effect && message.effect.navigateToUrl);
     if (navigate && /\/comments\//.test(navigate.url)) {
       // Going to today's post
-      go(withParams(document.getElementById('feed') ? '/' : '/game.html', { day: null }));
+      var root = appRoot();
+      go(withParams(root.document.body.hasAttribute('data-feed') ? root.location.pathname : '/game.html', { day: null }));
       return;
     }
     if (navigate) {

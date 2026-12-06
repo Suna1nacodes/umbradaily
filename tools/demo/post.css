@@ -1,0 +1,79 @@
+/* A plain phone feed around the real feed card, for the demo video. */
+:root {
+  color-scheme: dark;
+  font: 15px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: #0b0d12;
+  color: #e6e8ee;
+}
+
+body {
+  margin: 0;
+  padding-top: 18px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px 12px;
+  border-bottom: 1px solid #1e222c;
+  font-weight: 700;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fcd999, #f7a73b 60%, #733c1a);
+}
+
+.post {
+  padding: 12px 0 0;
+}
+
+.meta {
+  margin: 0 16px;
+  font-size: 12px;
+  color: #8b93a6;
+}
+
+.title {
+  margin: 4px 16px 12px;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.frame {
+  display: block;
+  width: 100%;
+  height: 512px;
+  border: 0;
+}
+
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 16px;
+  border-top: 8px solid #13161d;
+}
+
+.next i {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: #1a1e28;
+}
+
+.next .line {
+  width: 55%;
+}
+
+.next .wide {
+  width: 85%;
+}
+
+.next .block {
+  height: 120px;
+  border-radius: 12px;
+}
