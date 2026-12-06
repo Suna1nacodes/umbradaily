@@ -1,13 +1,19 @@
 // Records the demo video: drives the real game through headless Chrome, captures every frame,
-// and encodes a 1920x1080 MP4 with ffmpeg. Build first (npm run build); needs Chrome and ffmpeg.
+// and encodes a 1920x1080 MP4 with ffmpeg, with narration, music and the game's own sounds.
+// Build first (npm run build); needs Chrome and ffmpeg.
 //
 // Usage: npm run video, or node tools/demo/record-video.mjs [output.mp4]
 // Set CHROME or FFMPEG to point at the programs if they are not in the usual places.
+//
+// Narration: a clip in tools/demo/voice named after a line in SCRIPT (say, goal.wav or goal.mp3)
+// is used as recorded. Lines with no clip are read by a built-in Windows voice, chosen with
+// VOICE (default "Microsoft Zira"). Set VOICE=none for music only.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renderSoundtrack } from './soundtrack.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '..', '..');
@@ -19,7 +25,130 @@ const WIDTH = 1536; // CSS pixels; frames come out at 1920 x 1080
 const HEIGHT = 864;
 const SCALE = 1.25;
 
+const VOICE = process.env.VOICE ?? 'Microsoft Zira';
+const CAPTION_SWAP_MS = 300; // studio.caption fades the old caption out before the new one shows
+const LINE_GAP_MS = 380; // a breath between narration lines
+
+/** Each scene's caption (title and line) and the narration read over it. */
+const SCRIPT = {
+  title: { say: 'Umbra Daily. A shadow puzzle that lives in your Reddit feed.' },
+  daily: {
+    title: 'One gate a day',
+    sub: 'A new puzzle posts itself at midnight UTC, and every player gets the same one.',
+    say: 'Every day at midnight, a new gate posts itself, and everyone gets the same puzzle.',
+  },
+  goal: {
+    title: 'Fill the blue outline',
+    sub: 'Turn the relic until its shadow covers the outline on the lit wall.',
+    say: 'Your goal: turn the relic until its shadow fills the blue outline on the wall.',
+  },
+  turn: {
+    title: 'Drag to turn it',
+    sub: 'Shadow inside the outline counts. Red shows where it spills out.',
+    say: 'Drag to turn it. Shadow inside the outline counts, and red shows where it spills out.',
+  },
+  hint: {
+    title: 'Stuck? Ask for a hint',
+    sub: 'It shows which way to turn next. Each hint adds 15 seconds to your time.',
+    say: 'Stuck? A hint shows which way to turn, for a fifteen second penalty.',
+  },
+  spin: {
+    title: 'Hard days add spin',
+    sub: 'Twist two fingers, scroll, or hold a step button.',
+    say: 'Hard days add spin. Hold a button to twist it.',
+  },
+  lock: {
+    title: 'Hold the fit to lock it in',
+    sub: 'The server casts your shadow again and times you from your first move.',
+    say: 'Line it up, hold still, and it locks in.',
+  },
+  ranks: {
+    title: 'Ranks, XP and daily quests',
+    sub: 'Clear fast, skip hints and keep your streak to level up.',
+    say: 'Clear it fast to climb the ranks, earn XP, and keep your streak alive.',
+  },
+  thread: {
+    title: 'Bring it to the thread',
+    sub: 'Post your result as a comment, or send friends a challenge with the time to beat.',
+    say: 'Post your time in the thread, or dare your friends to beat it.',
+  },
+  race: {
+    title: 'Race the whole subreddit',
+    sub: 'Daily times and streaks, with your own place always in view.',
+    say: 'Race the whole subreddit on daily times and streaks.',
+  },
+  army: {
+    title: 'Build a shadow army',
+    sub: 'Every gate you clear adds its silhouette to your collection.',
+    say: 'And every gate you clear joins your shadow army.',
+  },
+  feed: {
+    title: 'See it from the feed',
+    sub: 'The post shows today’s goal, your rank and how everyone else did.',
+    say: 'Right from the feed, see today’s goal and how everyone did.',
+  },
+  end: { say: 'Umbra Daily. A new gate opens every day.' },
+};
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const ffmpegPath = process.env.FFMPEG ?? 'ffmpeg';
+
+function ffmpeg(args) {
+  const result = spawnSync(ffmpegPath, ['-y', '-hide_banner', ...args], { encoding: 'utf8' });
+  if (result.status !== 0) throw new Error(`ffmpeg failed: ${result.stderr.slice(-800)}`);
+  return result.stderr;
+}
+
+/** Length of a PCM WAV file in seconds. */
+function wavSeconds(file) {
+  const data = fs.readFileSync(file);
+  let offset = 12;
+  let byteRate = 0;
+  while (offset + 8 <= data.length) {
+    const id = data.toString('ascii', offset, offset + 4);
+    const size = data.readUInt32LE(offset + 4);
+    if (id === 'fmt ') byteRate = data.readUInt32LE(offset + 16);
+    if (id === 'data') return Math.min(size, data.length - offset - 8) / byteRate;
+    offset += 8 + size + (size % 2);
+  }
+  throw new Error(`No audio in ${file}`);
+}
+
+/** Prepares one clip per narration line: recorded if there is one, otherwise spoken by Windows. */
+function prepareVoice(dir) {
+  if (VOICE === 'none') return {};
+  const own = (id) => ['wav', 'mp3', 'm4a', 'ogg', 'flac'].map((ext) => path.join(here, 'voice', `${id}.${ext}`)).find((f) => fs.existsSync(f));
+  const raw = path.join(dir, 'raw');
+  fs.mkdirSync(raw, { recursive: true });
+  const unspoken = Object.entries(SCRIPT).filter(([id]) => !own(id));
+  if (unspoken.length > 0) {
+    if (process.platform !== 'win32') {
+      console.warn('No narration: record clips into tools/demo/voice, or run on Windows for a built-in voice.');
+      return {};
+    }
+    const list = path.join(raw, 'lines.json');
+    fs.writeFileSync(list, JSON.stringify(unspoken.map(([id, line]) => ({ id, text: line.say }))));
+    const speak = spawnSync(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-File', path.join(here, 'speak.ps1'), '-List', list, '-OutDir', raw, '-Voice', VOICE],
+      { encoding: 'utf8' }
+    );
+    if (speak.status !== 0) throw new Error(`Speech failed: ${speak.stderr}`);
+  }
+  const clips = {};
+  for (const id of Object.keys(SCRIPT)) {
+    const source = own(id) ?? path.join(raw, `${id}.wav`);
+    const trimmed = path.join(raw, `${id}.trimmed.wav`);
+    const file = path.join(dir, `${id}.wav`);
+    // Trim the silence either end, then bring every line to the same peak
+    const edge = 'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.04';
+    ffmpeg(['-i', source, '-af', `${edge},areverse,${edge},areverse,highpass=f=80`, '-ar', '48000', '-ac', '2', trimmed]);
+    const peak = Number(/max_volume: (-?[\d.]+) dB/.exec(ffmpeg(['-i', trimmed, '-af', 'volumedetect', '-f', 'null', '-']))?.[1] ?? 0);
+    ffmpeg(['-i', trimmed, '-af', `volume=${(-1.5 - peak).toFixed(2)}dB`, file]);
+    clips[id] = { file, seconds: wavSeconds(file) };
+  }
+  return clips;
+}
 
 function findChrome() {
   const candidates = [
@@ -88,6 +217,7 @@ function connect(url) {
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'umbra-video-'));
 const framesDir = path.join(work, 'frames');
 fs.mkdirSync(framesDir);
+const clips = prepareVoice(path.join(work, 'voice'));
 
 const server = spawn(process.execPath, [path.join(here, 'server.mjs'), repo, String(SERVER_PORT)], { stdio: 'ignore' });
 const chrome = spawn(
@@ -212,6 +342,50 @@ try {
 
   const match = async () => Number.parseInt((await studio(`read('#match-value')`)) ?? '0', 10) || 0;
 
+  // ---------- Narration and sounds, in wall-clock time ----------
+
+  const spoken = []; // { id, at }
+  const sounds = []; // { kind, at }
+  let voiceFree = 0;
+
+  /** Shows a scene's caption and starts its narration, once the line before has finished. */
+  async function say(id) {
+    const line = SCRIPT[id];
+    const wait = voiceFree - Date.now();
+    if (wait > 0) await sleep(wait);
+    if (line.title) await studio(`caption(${JSON.stringify(line.title)}, ${JSON.stringify(line.sub)})`);
+    const clip = clips[id];
+    if (!clip) return;
+    const at = Date.now() + (line.title ? CAPTION_SWAP_MS : 0);
+    spoken.push({ id, at });
+    voiceFree = at + clip.seconds * 1000 + LINE_GAP_MS;
+  }
+
+  /** Waits for the narration to finish, then lets the picture breathe for ms. */
+  async function linger(ms) {
+    await sleep(Math.max(0, voiceFree - Date.now()) + ms);
+  }
+
+  /** Notes when the game locks and clears, to play its sounds there. */
+  function watchGame() {
+    let on = true;
+    const seen = { lock: false, clear: false };
+    const done = (async () => {
+      while (on) {
+        const [locking, cleared] = await Promise.all([studio(`has('#game[data-locking]')`), studio(`has('#game[data-cleared]')`)]);
+        if (locking && !seen.lock) sounds.push({ kind: 'lock', at: Date.now() });
+        if (cleared && !seen.clear) sounds.push({ kind: 'clear', at: Date.now() });
+        seen.lock = locking;
+        seen.clear = cleared;
+        await sleep(20);
+      }
+    })();
+    return async () => {
+      on = false;
+      await done;
+    };
+  }
+
   // ---------- Record ----------
 
   // Chrome sends a frame only when the page changes, and the next one only after an ack,
@@ -229,20 +403,22 @@ try {
 
   // Title
   await studio(`card('title')`);
-  await sleep(3800);
+  await sleep(700);
+  await say('title');
+  await sleep(3100);
 
   // The post in the feed
   await studio(`phone('/__demo/post.html')`);
   await waitFor(() => studio('ready()').catch(() => false), 20000, 'the feed post');
   await studio(`card(null)`);
   await sleep(450);
-  await studio(`caption('One gate a day', 'A new puzzle posts itself at midnight UTC, and every player gets the same one.')`);
-  await sleep(4200);
+  await say('daily');
+  await linger(600);
 
   // Open the game
   await tap(['#frame', '#play']);
   await waitFor(() => studio('ready()').catch(() => false), 20000, 'the game');
-  await studio(`caption('Fill the outline with a shadow', 'Turn the relic until its shadow covers the outline on the lit wall.')`);
+  await say('goal');
   await sleep(2600);
   await scroll(['#help-dialog .sheet-body'], 900, 1100);
   await sleep(700);
@@ -250,7 +426,7 @@ try {
   await sleep(900);
 
   // Turn it
-  await studio(`caption('Drag to turn it', 'The map in the corner shows where your shadow already covers the goal.')`);
+  await say('turn');
   await sleep(900);
   const middle = await locate(['#stage']);
   await drag(middle.x + 40, middle.y - 30, -90, 0, 1100);
@@ -259,58 +435,57 @@ try {
   await sleep(1300);
 
   // A hint
-  await studio(`caption('Stuck? Ask for a hint', 'It shows which way to turn next. Each hint adds 15 seconds to your time.')`);
+  await say('hint');
   await sleep(800);
   await tap(['#hint-button']);
+  sounds.push({ kind: 'hint', at: Date.now() });
   await sleep(2600);
 
   // Spin, holding a step button until the shadow fits
-  await studio(`caption('Hard days add spin', 'Twist two fingers, scroll, or hold a step button.')`);
+  await say('spin');
   await sleep(1000);
+  const stopWatching = watchGame();
   const spin = await locate(['[data-move="spin-right"]']);
   await studio(`touch(${spin.x}, ${spin.y}, 'move')`);
   await sleep(260);
   await studio(`touch(${spin.x}, ${spin.y}, 'down')`);
   await mouse('mousePressed', spin.x, spin.y, { buttons: 1 });
   // Switch the caption as the shadow nears the outline, so it reads while the fit is held.
-  const lockCaption = `caption('Hold the fit to lock it in', 'The server casts your shadow again and times you from your first move.')`;
   const held = Date.now();
-  let told = false;
+  let told = null;
   for (let now = await match(); Date.now() - held < 3500 && now < 92; now = await match()) {
-    if (!told && now >= 75) {
-      await studio(lockCaption);
-      told = true;
-    }
+    if (!told && now >= 75) told = say('lock');
     await sleep(25);
   }
   await mouse('mouseReleased', spin.x, spin.y, { buttons: 0 });
   await studio(`touch(${spin.x}, ${spin.y}, 'up')`);
-  if (!told) await studio(lockCaption);
+  await (told ?? say('lock'));
   await waitFor(() => studio(`has('#result-dialog[open]')`), 15000, 'the result');
-  await sleep(2200);
+  await stopWatching();
+  await linger(1200);
 
   // The result
-  await studio(`caption('Ranks, XP and daily quests', 'Clear fast, skip hints and keep your streak to level up.')`);
+  await say('ranks');
   await sleep(2400);
   await scroll(['#result-body'], 520, 1400);
   await sleep(2400);
 
   // Comment
-  await studio(`caption('Bring it to the thread', 'Post your result as a comment, or send friends a challenge with the time to beat.')`);
+  await say('thread');
   await scroll(['#result-body'], -700, 700);
   await sleep(700);
   await tap(['#result-body button|Comment my result']);
   await sleep(2600);
 
   // Leaderboards
-  await studio(`caption('Race the whole subreddit', 'Daily times and streaks, with your own place always in view.')`);
+  await say('race');
   await tap(['#result-body button|Leaderboard']);
   await sleep(2800);
   await tap(['#tab-streaks']);
   await sleep(2800);
 
   // A veteran's shadow army
-  await studio(`caption('Build a shadow army', 'Every gate you clear adds its silhouette to your collection.')`);
+  await say('army');
   await openInPhone('/game.html?user=lantern_keeper');
   await sleep(900);
   await tap(['#army-button']);
@@ -319,13 +494,17 @@ try {
   await sleep(1600);
 
   // Back in the feed
-  await studio(`caption('See it from the feed', 'The post shows today’s goal, your rank and how everyone else did.')`);
+  await say('feed');
   await openInPhone('/__demo/post.html');
-  await sleep(3800);
+  await sleep(1600);
+  await linger(900);
 
   // End
   await studio(`card('end')`);
-  await sleep(4200);
+  await sleep(700);
+  await say('end');
+  await sleep(1200);
+  await linger(1800);
 
   const stopped = Date.now();
   await cdp.send('Page.stopScreencast');
@@ -346,17 +525,34 @@ try {
   const list = path.join(work, 'frames.txt');
   fs.writeFileSync(list, lines.join('\n'));
   fs.mkdirSync(path.dirname(output), { recursive: true });
-  const ffmpeg = process.env.FFMPEG ?? 'ffmpeg';
-  const encode = spawnSync(
-    ffmpeg,
-    ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list,
-      '-vf', 'fps=30,scale=1920:1080:flags=lanczos,format=yuv420p',
-      '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-movflags', '+faststart', output],
-    { stdio: 'inherit' }
-  );
-  if (encode.status !== 0) throw new Error('ffmpeg failed');
+  const picture = path.join(work, 'picture.mp4');
+  ffmpeg(['-f', 'concat', '-safe', '0', '-i', list,
+    '-vf', 'fps=30,scale=1920:1080:flags=lanczos,format=yuv420p',
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', picture]);
   const seconds = frames.at(-1).t - frames[0].t + (stopped - frames.at(-1).arrived) / 1000;
-  console.log(`Saved ${output} (${seconds.toFixed(1)} s, ${frames.length} captured frames)`);
+
+  // ---------- Sound ----------
+
+  // Frame times and Date.now() share the system clock, so this places sound against the picture.
+  const start = frames[0].t * 1000;
+  const when = (at) => Math.max(0, (at - start) / 1000);
+  const speech = spoken.map(({ id, at }) => ({ file: clips[id].file, start: when(at), end: when(at) + clips[id].seconds }));
+  const music = path.join(work, 'music.wav');
+  renderSoundtrack(music, { seconds, speech, sounds: sounds.map(({ kind, at }) => ({ kind, at: when(at) })) });
+
+  const inputs = ['-i', picture, '-i', music];
+  const graph = [];
+  speech.forEach((line, i) => {
+    inputs.push('-i', line.file);
+    const ms = Math.round(line.start * 1000);
+    graph.push(`[${i + 2}:a]adelay=${ms}:all=1[v${i}]`);
+  });
+  const mixed = `[1:a]${speech.map((_, i) => `[v${i}]`).join('')}amix=inputs=${speech.length + 1}:normalize=0:duration=first`;
+  graph.push(`${mixed},loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[sound]`);
+  ffmpeg([...inputs, '-filter_complex', graph.join(';'), '-map', '0:v', '-map', '[sound]',
+    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', output]);
+  const voiced = speech.length > 0 ? `${speech.length} narration lines` : 'no narration';
+  console.log(`Saved ${output} (${seconds.toFixed(1)} s, ${frames.length} captured frames, ${voiced})`);
 } finally {
   cdp?.close();
   chrome.kill();

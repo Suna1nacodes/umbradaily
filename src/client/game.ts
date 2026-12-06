@@ -2,7 +2,6 @@ import { canRunAsUser, getShareData, navigateToPost, showLoginPrompt, showShareS
 import type { ChallengeData, ClearResponse, GateResult, InitResponse, PlayerSummary } from '../shared/api';
 import {
   HINT_PENALTY_SECONDS,
-  MASK_SIZE,
   MAX_HINTS,
   dayKey,
   formatClock,
@@ -21,15 +20,15 @@ import {
 } from '../shared/gate';
 import type { HintMove, Pose } from '../shared/gate';
 import { ApiError, api } from './lib/api';
-import { token } from './lib/silhouette';
 import { createControls } from './game/controls';
 import { createSound } from './game/audio';
 import { createStage } from './game/scene';
 import { renderArmy, renderBoardMessage, renderBoards, renderResult } from './game/panels';
 import type { ResultView } from './game/panels';
-import { announce, byId, hexToRgb, shortDate, toast, wireDialog } from './game/ui';
+import { announce, byId, shortDate, toast, wireDialog } from './game/ui';
 
 const LOCK_SECONDS = 0.5;
+const FILL_LINE = 'Fill the blue outline with the shadow';
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const HINT_TEXT: Record<HintMove, string> = {
@@ -66,7 +65,8 @@ const coach = byId('coach', HTMLParagraphElement);
 const callout = byId('callout', HTMLParagraphElement);
 const calloutText = byId('callout-text', HTMLSpanElement);
 const calloutIcon = byId('callout-icon', SVGUseElement);
-const minimap = byId('minimap', HTMLCanvasElement);
+const meterNote = byId('meter-note', HTMLSpanElement);
+const pad = byId('pad', HTMLDivElement);
 const hintButton = byId('hint-button', HTMLButtonElement);
 const hintLabel = byId('hint-label', HTMLSpanElement);
 const resultButton = byId('result-button', HTMLButtonElement);
@@ -165,6 +165,9 @@ async function boot(): Promise<void> {
   byId('difficulty-label', HTMLSpanElement).textContent = DIFFICULTY_LABEL[gate.difficulty];
   byId('difficulty', HTMLSpanElement).dataset.level = DIFFICULTY_LEVEL[gate.difficulty];
   meterGoal.style.left = `${gate.threshold * 100}%`;
+  const clearsAt = `${Math.round(gate.threshold * 100)}%`;
+  meterNote.textContent = `Clears at ${clearsAt}`;
+  for (const el of document.querySelectorAll('[data-clears-at]')) el.textContent = clearsAt;
   if (gate.spin) {
     game.dataset.spin = '';
     stageHost.setAttribute('aria-label', 'The relic. Drag or use the arrow keys to turn it, and Q or E to spin it.');
@@ -231,8 +234,8 @@ async function boot(): Promise<void> {
 
   const startClock = () => {
     sound.unlock();
-    coach.dataset.hidden = '';
     if (phase !== 'ready') return;
+    setCoach(FILL_LINE);
     phase = 'playing';
     clockStart = performance.now();
     if (!offline && init.loggedIn) {
@@ -269,7 +272,7 @@ async function boot(): Promise<void> {
   renderHints();
 
   // ---------- Step pad ----------
-  for (const button of byId('pad', HTMLDivElement).querySelectorAll('button')) {
+  for (const button of pad.querySelectorAll('button')) {
     const typed = MOVES.find((m) => m === button.dataset.move);
     if (!typed) continue;
     button.addEventListener('pointerdown', (event) => {
@@ -288,28 +291,32 @@ async function boot(): Promise<void> {
     });
   }
 
-  // ---------- Minimap ----------
-  const mapCtx = minimap.getContext('2d');
-  const mapImage = mapCtx?.createImageData(MASK_SIZE, MASK_SIZE);
-  const colours = {
-    bg: hexToRgb(token('--night-800', '#161c35')),
-    you: hexToRgb(token('--lamp-600', '#c56c21')),
-    goal: hexToRgb(token('--moon-500', '#3d9cd3')),
-    match: hexToRgb(token('--night-50', '#f0f3fc')),
+  // ---------- Coaching ----------
+  // One line under the screen that says what to do next, read from what the shadow is doing now.
+  let targetCells = 0;
+  for (const cell of target) targetCells += cell;
+  let coachLine = '';
+  let coachChanged = 0;
+  const setCoach = (text: string) => {
+    if (text === coachLine) return;
+    coachLine = text;
+    coachChanged = performance.now();
+    coach.textContent = text;
   };
-  const drawMinimap = (live: Uint8Array) => {
-    if (!mapCtx || !mapImage) return;
-    const data = mapImage.data;
+  const coachFor = (live: Uint8Array): string => {
+    if (lockProgress > 0) return 'Hold still while it locks in';
+    if (score >= gate.threshold - 0.1) return 'Nearly there. Make small turns.';
+    let inside = 0;
+    let outside = 0;
     for (let i = 0; i < live.length; i++) {
-      const isGoal = target[i] === 1;
-      const isYou = live[i] === 1;
-      const c = isGoal && isYou ? colours.match : isGoal ? colours.goal : isYou ? colours.you : colours.bg;
-      data[i * 4] = c[0];
-      data[i * 4 + 1] = c[1];
-      data[i * 4 + 2] = c[2];
-      data[i * 4 + 3] = 255;
+      if (live[i] === 1) {
+        if (target[i] === 1) inside += 1;
+        else outside += 1;
+      }
     }
-    mapCtx.putImageData(mapImage, 0, 0);
+    if (outside > targetCells * 0.3 && inside > targetCells * 0.35) return 'Red shows spill. Turn to tuck it in.';
+    if (hintsUsed < MAX_HINTS && elapsedSeconds() > 30 && score < 0.6) return 'Stuck? A hint shows the way to turn.';
+    return FILL_LINE;
   };
 
   const showScore = (value: number) => {
@@ -417,6 +424,7 @@ async function boot(): Promise<void> {
     renderHints();
     showScore(1);
     matchLabel.textContent = 'Locked in';
+    coach.hidden = true;
     // Slide into the exact pose when the solution found is the intended one
     const p = controls.pose;
     const dy = wrapAngle(gate.target.yaw - p.yaw);
@@ -561,10 +569,12 @@ async function boot(): Promise<void> {
     calloutText.textContent = HINT_TEXT[move];
     calloutIcon.setAttribute('href', `#${HINT_ICON[move]}`);
     callout.hidden = false;
+    coach.hidden = true;
     sound.hint();
     announce(`Hint: ${HINT_TEXT[move]}. Your time grows by ${HINT_PENALTY_SECONDS} seconds.`);
     window.setTimeout(() => {
       callout.hidden = true;
+      coach.hidden = phase === 'cleared';
     }, 2800);
   });
   resultButton.addEventListener('click', () => {
@@ -608,19 +618,40 @@ async function boot(): Promise<void> {
   });
 
   // ---------- Layout ----------
+  // The screen gets the most room. On tall screens the relic stands below it, beside the step pad.
+  // On wide screens the relic stands to the left of the screen and the pad to the right.
   const readout = game.querySelector('.readout');
   const dock = game.querySelector('.dock');
-  // The wall fills the space between the readout and the controls. On landscape screens the map
-  // and step pad sit beside the wall, so it can reach down to the toolbar.
-  const toolbar = document.querySelector('.toolbar');
+  const toolbar = game.querySelector('.toolbar');
   const PILL_SPACE = 52;
   const layout = () => {
-    const top = readout instanceof HTMLElement ? readout.getBoundingClientRect().bottom : 120;
-    const wide = window.innerWidth >= window.innerHeight * 1.25;
-    const edge = wide ? toolbar : dock;
-    const bottom = edge instanceof HTMLElement ? window.innerHeight - edge.getBoundingClientRect().top : 200;
-    // Keep a strip free for the coaching and hint pills, so they never cover the wall
-    stage.layout(top + 8, bottom + PILL_SPACE);
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const style = getComputedStyle(game);
+    const left = Number.parseFloat(style.paddingLeft) || 16;
+    const right = width - (Number.parseFloat(style.paddingRight) || 16);
+    const top = (readout instanceof HTMLElement ? readout.getBoundingClientRect().bottom : 120) + 12;
+    const wide = width >= height * 1.25;
+    game.toggleAttribute('data-wide', wide);
+    const toolbarTop = toolbar instanceof HTMLElement ? toolbar.getBoundingClientRect().top : height - 80;
+    game.style.setProperty('--dock-bottom', `${height - toolbarTop + 12}px`);
+    const dockBox = dock instanceof HTMLElement ? dock.getBoundingClientRect() : new DOMRect(0, height - 200, width, 120);
+    const padBox = pad.getBoundingClientRect();
+    if (wide) {
+      const bottom = toolbarTop - 12 - PILL_SPACE;
+      const side = Math.max(padBox.width + 24, 180);
+      const size = Math.max(140, Math.min(bottom - top, right - left - side * 2));
+      const wall = { x: (left + right - size) / 2, y: top + Math.max(0, (bottom - top - size) / 2), width: size, height: size };
+      const relicWidth = Math.max(120, Math.min(wall.x - left - 16, size * 0.7));
+      const relicHeight = Math.min(size * 0.75, relicWidth * 1.15);
+      stage.layout(wall, { x: wall.x - 16 - relicWidth, y: wall.y + size - relicHeight, width: relicWidth, height: relicHeight });
+    } else {
+      const bottom = dockBox.top - PILL_SPACE;
+      const size = Math.max(120, Math.min(bottom - top, right - left));
+      const wall = { x: (left + right - size) / 2, y: top + Math.max(0, (bottom - top - size) / 2), width: size, height: size };
+      const relicTop = dockBox.top - 6;
+      stage.layout(wall, { x: left, y: relicTop, width: Math.max(80, padBox.left - left - 12), height: Math.max(80, dockBox.bottom - relicTop) });
+    }
   };
   new ResizeObserver(layout).observe(game);
   layout();
@@ -629,13 +660,12 @@ async function boot(): Promise<void> {
   if (init.result) {
     stage.showSolved();
     game.dataset.cleared = '';
-    coach.dataset.hidden = '';
+    coach.hidden = true;
     timerEl.textContent = formatClock(init.result.seconds);
     hintsUsed = init.result.hints;
     renderHints();
     showScore(1);
     matchLabel.textContent = 'Locked in';
-    drawMinimap(target);
     openResult(baseView(init.result));
   } else if (!localStorageFlag('umbra:seen-help')) {
     helpDialog.showModal();
@@ -651,7 +681,8 @@ async function boot(): Promise<void> {
   });
 
   game.setAttribute('aria-busy', 'false');
-  coach.textContent = gate.spin ? 'Drag to turn. Twist or scroll to spin.' : 'Drag the relic to turn it';
+  if (phase === 'ready') setCoach(gate.spin ? 'Drag to turn. Twist or scroll to spin.' : 'Drag anywhere to turn the relic');
+  else if (phase === 'playing') setCoach(FILL_LINE);
 
   // ---------- The loop ----------
   let last = performance.now();
@@ -668,8 +699,12 @@ async function boot(): Promise<void> {
         sinceCheck = 0;
         const live = shadowMask(gate, controls.pose);
         score = overlap(live, target);
-        drawMinimap(live);
         showScore(score);
+        if (phase === 'playing') {
+          const next = coachFor(live);
+          // Lines stay up long enough to read, except the lock line, which answers what you just did
+          if (lockProgress > 0 || now - coachChanged > 1400) setCoach(next);
+        }
       }
       if (phase === 'playing') {
         if (score >= gate.threshold) {

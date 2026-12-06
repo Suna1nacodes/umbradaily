@@ -9,7 +9,7 @@ export function token(name: string, fallback: string): string {
   return value || fallback;
 }
 
-function makeCanvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+export function makeCanvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -52,26 +52,36 @@ export function drawGoal(
 ): void {
   const [solid, solidCtx] = makeCanvas(size);
   fillShapes(solidCtx, size, shapes, '#fff');
+  if (options.hatchAlpha > 0) drawHatch(ctx, solid, size, options.hatchColor ?? options.color, options.hatchAlpha);
+  drawOutline(ctx, solid, size, options);
+}
 
-  // Hatching
-  if (options.hatchAlpha > 0) {
-    const [hatch, hatchCtx] = makeCanvas(size);
-    const spacing = Math.max(5, Math.round(size / 48));
-    hatchCtx.strokeStyle = options.hatchColor ?? options.color;
-    hatchCtx.globalAlpha = options.hatchAlpha;
-    hatchCtx.lineWidth = Math.max(1, size / 220);
-    hatchCtx.beginPath();
-    for (let d = -size; d < size * 2; d += spacing) {
-      hatchCtx.moveTo(d, 0);
-      hatchCtx.lineTo(d - size, size);
-    }
-    hatchCtx.stroke();
-    hatchCtx.globalAlpha = 1;
-    hatchCtx.globalCompositeOperation = 'destination-in';
-    hatchCtx.drawImage(solid, 0, 0);
-    ctx.drawImage(hatch, 0, 0);
+/** Diagonal hatching clipped to `solid`, the goal's filled union. */
+export function drawHatch(ctx: CanvasRenderingContext2D, solid: HTMLCanvasElement, size: number, color: string, alpha: number): void {
+  const [hatch, hatchCtx] = makeCanvas(size);
+  const spacing = Math.max(5, Math.round(size / 48));
+  hatchCtx.strokeStyle = color;
+  hatchCtx.globalAlpha = alpha;
+  hatchCtx.lineWidth = Math.max(1, size / 220);
+  hatchCtx.beginPath();
+  for (let d = -size; d < size * 2; d += spacing) {
+    hatchCtx.moveTo(d, 0);
+    hatchCtx.lineTo(d - size, size);
   }
+  hatchCtx.stroke();
+  hatchCtx.globalAlpha = 1;
+  hatchCtx.globalCompositeOperation = 'destination-in';
+  hatchCtx.drawImage(solid, 0, 0);
+  ctx.drawImage(hatch, 0, 0);
+}
 
+/** The outline of `solid`. With `casing`, two-tone: `color` outside and `casing` inside. */
+export function drawOutline(
+  ctx: CanvasRenderingContext2D,
+  solid: HTMLCanvasElement,
+  size: number,
+  options: { color: string; line: number; casing?: string }
+): void {
   if (options.casing) {
     ctx.drawImage(edgeOf(solid, size, options.line * 2, options.color), 0, 0);
     ctx.drawImage(edgeOf(solid, size, options.line, options.casing), 0, 0);

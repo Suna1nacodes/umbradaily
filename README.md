@@ -66,8 +66,13 @@ streak and a full shadow army, logged out, or on an older gate, and it lists wha
 sent to Reddit (comments, flair, reminders).
 
 `npm run video` plays one gate start to finish in headless Chrome and encodes a 1920×1080 MP4 with
-captions. It needs Chrome (or Edge) and ffmpeg; set `CHROME` or `FFMPEG` if they are not in the
-usual places.
+captions, narration, a synthesised music bed and the game's own sounds. It needs Chrome (or Edge)
+and ffmpeg; set `CHROME` or `FFMPEG` if they are not in the usual places.
+
+The narration script is `SCRIPT` in `tools/demo/record-video.mjs`. On Windows, lines are read by a
+built-in voice (`VOICE="Microsoft Mark"` picks another; `VOICE=none` leaves music only). To use a
+recorded or generated voice instead, put a clip per line in `tools/demo/voice`, named after the
+line (`goal.mp3`, `turn.wav` and so on). Scenes wait for each line to finish, so any length fits.
 
 ## Demo
 

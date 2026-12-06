@@ -30,8 +30,9 @@
   --moon-500: #3d9cd3;
   --moon-700: #125b8a;
 
-  /* Ember, for errors only */
+  /* Ember, for errors and shadow that spills outside the outline */
   --ember-400: #f47b74;
+  --ember-700: #862723;
 
   /* Roles. Components use these, never the primitives. */
   --color-bg: var(--night-900);
@@ -51,6 +52,8 @@
   --color-you: var(--lamp-600);
   --color-match: var(--night-50);
   --color-shadow-ink: var(--night-900);
+  --color-spill: var(--ember-700); /* shadow outside the outline: 4.5:1 on screen-mid, 6.7:1 on screen-hot */
+  --color-spill-edge: var(--ember-400); /* keeps a spill visible against screen-edge */
   --color-screen-hot: var(--lamp-200);
   --color-screen-mid: var(--lamp-400);
   --color-screen-edge: var(--lamp-800);

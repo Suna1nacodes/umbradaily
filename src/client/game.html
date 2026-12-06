@@ -76,11 +76,12 @@
             <div class="meter-fill" id="meter-fill"></div>
             <div class="meter-goal" id="meter-goal"></div>
           </div>
+          <span class="meter-note" id="meter-note">Clears at 85%</span>
         </div>
       </section>
 
       <div class="middle">
-        <p class="coach" id="coach">Drag the relic to turn it</p>
+        <p class="coach" id="coach">Drag anywhere to turn the relic</p>
         <p class="callout" id="callout" hidden>
           <svg class="callout-icon" aria-hidden="true"><use id="callout-icon" href="#i-right" /></svg>
           <span id="callout-text"></span>
@@ -88,21 +89,13 @@
       </div>
 
       <div class="dock">
-        <figure class="minimap">
-          <canvas id="minimap" width="128" height="128" role="img" aria-label="Map of your shadow against the goal"></canvas>
-          <figcaption class="legend">
-            <span class="key key-you">You</span>
-            <span class="key key-goal">Goal</span>
-            <span class="key key-match">Match</span>
-          </figcaption>
-        </figure>
         <div class="pad" id="pad" role="group" aria-label="Turn the relic one step">
-          <button type="button" class="pad-button spin-only" data-move="spin-left" aria-label="Spin left"><svg aria-hidden="true"><use href="#i-spin-left" /></svg></button>
-          <button type="button" class="pad-button" data-move="tilt-up" aria-label="Tilt up"><svg aria-hidden="true"><use href="#i-up" /></svg></button>
-          <button type="button" class="pad-button spin-only" data-move="spin-right" aria-label="Spin right"><svg aria-hidden="true"><use href="#i-spin-right" /></svg></button>
-          <button type="button" class="pad-button" data-move="turn-left" aria-label="Turn left"><svg aria-hidden="true"><use href="#i-left" /></svg></button>
-          <button type="button" class="pad-button" data-move="tilt-down" aria-label="Tilt down"><svg aria-hidden="true"><use href="#i-down" /></svg></button>
-          <button type="button" class="pad-button" data-move="turn-right" aria-label="Turn right"><svg aria-hidden="true"><use href="#i-right" /></svg></button>
+          <button type="button" class="pad-button spin-only" data-move="spin-left" aria-label="Spin left" title="Spin left"><svg aria-hidden="true"><use href="#i-spin-left" /></svg></button>
+          <button type="button" class="pad-button" data-move="tilt-up" aria-label="Tilt up" title="Tilt up"><svg aria-hidden="true"><use href="#i-up" /></svg></button>
+          <button type="button" class="pad-button spin-only" data-move="spin-right" aria-label="Spin right" title="Spin right"><svg aria-hidden="true"><use href="#i-spin-right" /></svg></button>
+          <button type="button" class="pad-button" data-move="turn-left" aria-label="Turn left" title="Turn left"><svg aria-hidden="true"><use href="#i-left" /></svg></button>
+          <button type="button" class="pad-button" data-move="tilt-down" aria-label="Tilt down" title="Tilt down"><svg aria-hidden="true"><use href="#i-down" /></svg></button>
+          <button type="button" class="pad-button" data-move="turn-right" aria-label="Turn right" title="Turn right"><svg aria-hidden="true"><use href="#i-right" /></svg></button>
         </div>
       </div>
 
@@ -166,26 +159,56 @@
         <button class="icon-button" type="button" data-close aria-label="Close how to play"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
       </div>
       <div class="sheet-body">
+        <svg class="help-art" viewBox="0 0 320 128" role="img" aria-label="A lamp shines past the relic, and the relic’s shadow fills a blue outline on the screen.">
+          <defs>
+            <radialGradient id="art-screen" cx="0.45" cy="0.38" r="0.8">
+              <stop offset="0" class="art-stop-hot" />
+              <stop offset="0.6" class="art-stop-mid" />
+              <stop offset="1" class="art-stop-edge" />
+            </radialGradient>
+            <pattern id="art-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="5" class="art-hatch-line" />
+            </pattern>
+          </defs>
+          <polygon class="art-beam" points="44,56 212,14 212,114 44,72" />
+          <circle class="art-glow" cx="34" cy="64" r="22" />
+          <circle class="art-lamp" cx="34" cy="64" r="10" />
+          <polygon class="art-relic-top" points="108,52 122,45 136,52 122,59" />
+          <polygon class="art-relic-left" points="108,52 122,59 122,77 108,70" />
+          <polygon class="art-relic-right" points="122,59 136,52 136,70 122,77" />
+          <rect class="art-frame" x="206" y="10" width="104" height="108" rx="8" />
+          <rect x="212" y="16" width="92" height="96" rx="4" fill="url(#art-screen)" />
+          <polygon fill="url(#art-hatch)" points="232,36 284,36 284,60 266,60 266,94 232,94" />
+          <polygon class="art-ink" points="232,40 284,40 284,60 266,60 266,94 236,94 236,40" />
+          <rect class="art-spill" x="284" y="44" width="9" height="12" />
+          <polygon class="art-outline" points="232,36 284,36 284,60 266,60 266,94 232,94" />
+          <text class="art-label" x="34" y="100" text-anchor="middle">Lamp</text>
+          <text class="art-label" x="122" y="100" text-anchor="middle">Relic</text>
+        </svg>
         <ol class="steps">
-          <li><strong>Turn the relic.</strong> Drag it, or use the arrow keys.</li>
-          <li><strong>Fit its shadow to the blue outline.</strong> The map in the corner shows where they overlap.</li>
-          <li><strong>Hold the fit for a moment.</strong> The shadow locks in and the gate clears.</li>
+          <li><strong>Drag to turn the relic.</strong> Drag anywhere on the screen. Arrow keys work too.</li>
+          <li><strong>Fill the blue outline with its shadow.</strong> Dark shadow inside the outline counts. Red means shadow is spilling outside.</li>
+          <li><strong>Hold the fit to clear the gate.</strong> At <span data-clears-at>85%</span>, hold still for a moment and the shadow locks in.</li>
         </ol>
-        <h3 class="section-title">Controls</h3>
-        <dl class="controls-list">
-          <div><dt>Drag</dt><dd>Turn left and right, tilt up and down</dd></div>
-          <div><dt>Arrow keys</dt><dd>Turn and tilt. Hold Shift to go slowly.</dd></div>
-          <div><dt>Step buttons</dt><dd>Move one small step, or hold to keep turning</dd></div>
-          <div><dt>Twist two fingers, scroll, or Q and E</dt><dd>Spin the relic on hard gates</dd></div>
-        </dl>
-        <h3 class="section-title">Scoring</h3>
-        <p class="help-text">Your rank, from S to E, comes from your time. The clock starts at your first move, and each hint adds 0:15.</p>
-        <p class="help-text">Gates get harder through the week: easy on Monday and Tuesday, medium on Wednesday and Thursday, and hard from Friday to Sunday, when the relic can also spin.</p>
-        <p class="help-text">Clear a gate every day to grow your streak. Each clear adds that day’s shadow to your army.</p>
         <div class="help-actions">
           <button class="button-primary" type="button" id="help-start" data-close>Start the gate</button>
           <button class="button-secondary" type="button" id="join-button" hidden>Join r/</button>
         </div>
+        <details class="more">
+          <summary>Controls</summary>
+          <dl class="controls-list">
+            <div><dt>Drag</dt><dd>Turn left and right, tilt up and down</dd></div>
+            <div><dt>Arrow keys</dt><dd>Turn and tilt. Hold Shift to go slowly.</dd></div>
+            <div><dt>Step buttons</dt><dd>Move one small step, or hold to keep turning</dd></div>
+            <div><dt>Twist two fingers, scroll, or Q and E</dt><dd>Spin the relic on hard gates</dd></div>
+          </dl>
+        </details>
+        <details class="more">
+          <summary>Scoring and streaks</summary>
+          <p class="help-text">Your rank, from S to E, comes from your time. The clock starts at your first move, and each hint adds 0:15.</p>
+          <p class="help-text">Gates get harder through the week: easy on Monday and Tuesday, medium on Wednesday and Thursday, and hard from Friday to Sunday, when the relic can also spin.</p>
+          <p class="help-text">Clear a gate every day to grow your streak. Each clear adds that day’s shadow to your army.</p>
+        </details>
       </div>
     </dialog>
 

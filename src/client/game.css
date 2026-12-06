@@ -44,34 +44,46 @@ svg {
   outline-offset: -4px;
 }
 
-.stage-canvas {
+/* Backdrop, screen and relic are separate layers that the layout code places */
+.stage-layer {
+  position: absolute;
   display: block;
+  pointer-events: none;
+}
+
+.stage-backdrop {
+  inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.stage-wall {
+  border-radius: 6px;
 }
 
 /* ---------- Chrome floats over the stage ---------- */
 
 .game {
+  --edge: max(var(--space-4), env(safe-area-inset-right));
   position: fixed;
   inset: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: max(var(--space-3), env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right))
-    max(var(--space-3), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
+  padding: max(var(--space-3), env(safe-area-inset-top)) var(--edge) max(var(--space-3), env(safe-area-inset-bottom))
+    max(var(--space-4), env(safe-area-inset-left));
   pointer-events: none;
 }
 
 .game button,
-.banner,
-.minimap {
+.banner {
   pointer-events: auto;
 }
 
 @media (min-width: 64rem) {
   .game {
-    padding-inline: max(var(--space-6), calc((100% - 60rem) / 2));
+    --edge: max(var(--space-6), calc((100% - 60rem) / 2));
+    padding-inline: var(--edge);
   }
 }
 
@@ -245,6 +257,14 @@ svg {
   width: min(11rem, 45%);
 }
 
+.meter-note {
+  margin-top: var(--space-1);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
 .meter {
   position: relative;
   width: 100%;
@@ -335,64 +355,21 @@ svg {
   height: 22px;
 }
 
-/* ---------- Dock: overlap map and step pad ---------- */
+/* ---------- Dock: the relic stands on the left, the step pad sits on the right ---------- */
 
 .dock {
   display: flex;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
+  justify-content: flex-end;
+  min-height: 8.5rem;
 }
 
-.minimap {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-}
-
-#minimap {
-  display: block;
-  width: 104px;
-  height: 104px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-m);
-  background: var(--color-surface);
-  image-rendering: pixelated;
-}
-
-.legend {
-  display: flex;
-  gap: var(--space-2);
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--color-text-secondary);
-}
-
-.key {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-}
-
-.key::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-}
-
-.key-you::before {
-  background: var(--color-you);
-}
-
-.key-goal::before {
-  background: var(--color-goal-strong);
-}
-
-.key-match::before {
-  background: var(--color-match);
+/* On wide screens the relic moves beside the screen and the pad floats above the toolbar */
+.game[data-wide] .dock {
+  position: absolute;
+  inset-inline-end: var(--edge);
+  bottom: var(--dock-bottom, 6rem);
+  min-height: 0;
 }
 
 .pad {
@@ -1193,7 +1170,125 @@ dialog.sheet::backdrop {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-top: var(--space-5);
+  margin-block: var(--space-5) var(--space-3);
+}
+
+/* The lamp, the relic and the screen, drawn once so the idea lands before the words */
+.help-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-m);
+  background: var(--color-bg-deep);
+  stroke: none;
+}
+
+.art-beam {
+  fill: rgb(247 167 59 / 0.14);
+}
+
+.art-glow {
+  fill: rgb(247 167 59 / 0.28);
+}
+
+.art-lamp {
+  fill: var(--lamp-200);
+}
+
+.art-relic-top {
+  fill: #6fb5a8;
+}
+
+.art-relic-left {
+  fill: #2f7d70;
+}
+
+.art-relic-right {
+  fill: #1e5a51;
+}
+
+.art-frame {
+  fill: var(--night-700);
+}
+
+.art-stop-hot {
+  stop-color: var(--color-screen-hot);
+}
+
+.art-stop-mid {
+  stop-color: var(--color-screen-mid);
+}
+
+.art-stop-edge {
+  stop-color: var(--color-screen-edge);
+}
+
+.art-hatch-line {
+  stroke: var(--color-goal-ink);
+  stroke-width: 1.4;
+  stroke-opacity: 0.6;
+}
+
+.art-ink {
+  fill: var(--color-shadow-ink);
+  fill-opacity: 0.94;
+}
+
+.art-spill {
+  fill: var(--color-spill);
+  stroke: var(--color-spill-edge);
+  stroke-width: 1;
+}
+
+.art-outline {
+  fill: none;
+  stroke: var(--color-goal);
+  stroke-width: 2;
+}
+
+.art-label {
+  fill: var(--color-text-secondary);
+  font: 600 11px / 1 var(--font-ui);
+}
+
+/* Controls and scoring stay one tap away instead of in front of the Start button */
+.more {
+  border-top: 1px solid var(--color-border);
+}
+
+.more summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.more summary::-webkit-details-marker {
+  display: none;
+}
+
+.more summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-inline-end: var(--space-2);
+  border-right: 2px solid var(--color-text-secondary);
+  border-bottom: 2px solid var(--color-text-secondary);
+  rotate: 45deg;
+  translate: 0 -2px;
+}
+
+.more[open] summary::after {
+  rotate: 225deg;
+  translate: 0 2px;
+}
+
+.more > :last-child {
+  margin-bottom: var(--space-4);
 }
 
 .help-actions .button-primary {
@@ -1209,11 +1304,6 @@ dialog.sheet::backdrop {
 @media (max-width: 22rem) {
   .readout-value {
     font-size: var(--text-display-s);
-  }
-
-  #minimap {
-    width: 88px;
-    height: 88px;
   }
 
   .pad {
@@ -1235,7 +1325,7 @@ dialog.sheet::backdrop {
 }
 
 @media (max-height: 36rem) {
-  .legend {
-    display: none;
+  .dock {
+    min-height: 6.5rem;
   }
 }
