@@ -65,14 +65,16 @@ The local demo needs Node 24. Its page lets you open the post as a new player, a
 streak and a full shadow army, logged out, or on an older gate, and it lists what the app would have
 sent to Reddit (comments, flair, reminders).
 
-`npm run video` plays one gate start to finish in headless Chrome and encodes a 1920×1080 MP4 with
-captions, narration, a synthesised music bed and the game's own sounds. It needs Chrome (or Edge)
-and ffmpeg; set `CHROME` or `FFMPEG` if they are not in the usual places.
+`npm run video` records a trailer under one minute (the hackathon's limit): it plays one gate start
+to finish in headless Chrome and encodes a 1920×1080 MP4 with kinetic captions, Kokoro narration, a
+synthesised score and the game's own sounds. It needs Chrome (or Edge) and ffmpeg; set `CHROME` or
+`FFMPEG` if they are not in the usual places. The first run downloads the Kokoro voice model
+(about 330 MB) from Hugging Face.
 
-The narration script is `SCRIPT` in `tools/demo/record-video.mjs`. On Windows, lines are read by a
-built-in voice (`VOICE="Microsoft Mark"` picks another; `VOICE=none` leaves music only). To use a
-recorded or generated voice instead, put a clip per line in `tools/demo/voice`, named after the
-line (`goal.mp3`, `turn.wav` and so on). Scenes wait for each line to finish, so any length fits.
+The narration script is `SCRIPT` in `tools/demo/record-video.mjs`. `KOKORO_VOICE` picks another
+Kokoro voice (default `af_heart`); `VOICE=none` leaves music only. To use a recorded voice instead,
+put a clip per line in `tools/demo/voice`, named after the line (`goal.mp3`, `spill.wav` and so on).
+Scenes wait for each line to finish, so any length fits.
 
 ## Demo
 

@@ -1,13 +1,13 @@
-// Records the demo video: drives the real game through headless Chrome, captures every frame,
-// and encodes a 1920x1080 MP4 with ffmpeg, with narration, music and the game's own sounds.
-// Build first (npm run build); needs Chrome and ffmpeg.
+// Records the trailer: drives the real game through headless Chrome, captures every frame, and
+// encodes a 1920x1080 MP4 under one minute, with Kokoro narration, a synthesised score and the
+// game's own sounds. Build first (npm run build); needs Chrome and ffmpeg.
 //
 // Usage: npm run video, or node tools/demo/record-video.mjs [output.mp4]
 // Set CHROME or FFMPEG to point at the programs if they are not in the usual places.
 //
 // Narration: a clip in tools/demo/voice named after a line in SCRIPT (say, goal.wav or goal.mp3)
-// is used as recorded. Lines with no clip are read by a built-in Windows voice, chosen with
-// VOICE (default "Microsoft Zira"). Set VOICE=none for music only.
+// is used as recorded. Every other line is spoken by Kokoro (see kokoro.mjs); KOKORO_VOICE picks
+// the voice (default af_heart). Set VOICE=none for music only.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -25,69 +25,55 @@ const WIDTH = 1536; // CSS pixels; frames come out at 1920 x 1080
 const HEIGHT = 864;
 const SCALE = 1.25;
 
-const VOICE = process.env.VOICE ?? 'Microsoft Zira';
+const VOICE = process.env.VOICE ?? 'kokoro';
 const CAPTION_SWAP_MS = 300; // studio.caption fades the old caption out before the new one shows
-const LINE_GAP_MS = 380; // a breath between narration lines
+const LINE_GAP_MS = 320; // a breath between narration lines
+const LIMIT_SECONDS = 59.5; // the hackathon asks for a video under one minute
 
 /** Each scene's caption (title and line) and the narration read over it. */
 const SCRIPT = {
-  title: { say: 'Umbra Daily. A shadow puzzle that lives in your Reddit feed.' },
+  title: { say: 'Every shadow hides a shape.' },
   daily: {
-    title: 'One gate a day',
-    sub: 'A new puzzle posts itself at midnight UTC, and every player gets the same one.',
-    say: 'Every day at midnight, a new gate posts itself, and everyone gets the same puzzle.',
+    title: 'A new gate every day',
+    sub: 'One shadow puzzle, posted to Reddit at midnight. Everyone gets the same one.',
+    say: 'Every day, a new gate opens, right in your Reddit feed.',
   },
   goal: {
-    title: 'Fill the blue outline',
-    sub: 'Turn the relic until its shadow covers the outline on the lit wall.',
-    say: 'Your goal: turn the relic until its shadow fills the blue outline on the wall.',
+    title: 'Turn the relic',
+    sub: 'Drag anywhere. Fill the violet outline with its shadow.',
+    say: 'Turn the relic, and fill the outline with its shadow.',
   },
-  turn: {
-    title: 'Drag to turn it',
-    sub: 'Shadow inside the outline counts. Red shows where it spills out.',
-    say: 'Drag to turn it. Shadow inside the outline counts, and red shows where it spills out.',
-  },
-  hint: {
-    title: 'Stuck? Ask for a hint',
-    sub: 'It shows which way to turn next. Each hint adds 15 seconds to your time.',
-    say: 'Stuck? A hint shows which way to turn, for a fifteen second penalty.',
+  spill: {
+    title: 'Pink means spill',
+    sub: 'Only shadow inside the outline counts.',
+    say: "Pink means you're spilling over. Tuck it in.",
   },
   spin: {
-    title: 'Hard days add spin',
-    sub: 'Twist two fingers, scroll, or hold a step button.',
-    say: 'Hard days add spin. Hold a button to twist it.',
+    title: 'Hard days add a twist',
+    sub: 'Spin it with two fingers, the scroll wheel or the step pad.',
+    say: 'Hard days add a twist.',
   },
   lock: {
-    title: 'Hold the fit to lock it in',
-    sub: 'The server casts your shadow again and times you from your first move.',
-    say: 'Line it up, hold still, and it locks in.',
+    title: 'Hold it. Lock it in.',
+    sub: 'The server checks your shadow and times you from your first move.',
+    say: 'Line it up, hold still, and lock it in.',
   },
   ranks: {
-    title: 'Ranks, XP and daily quests',
-    sub: 'Clear fast, skip hints and keep your streak to level up.',
-    say: 'Clear it fast to climb the ranks, earn XP, and keep your streak alive.',
-  },
-  thread: {
-    title: 'Bring it to the thread',
-    sub: 'Post your result as a comment, or send friends a challenge with the time to beat.',
-    say: 'Post your time in the thread, or dare your friends to beat it.',
+    title: 'Beat the clock',
+    sub: 'Ranks from S to E, XP, daily quests and streaks.',
+    say: 'Beat the clock for an S rank, and keep your streak alive.',
   },
   race: {
-    title: 'Race the whole subreddit',
+    title: 'Race the subreddit',
     sub: 'Daily times and streaks, with your own place always in view.',
-    say: 'Race the whole subreddit on daily times and streaks.',
+    say: 'Race the whole subreddit to the top of the board.',
   },
   army: {
     title: 'Build a shadow army',
     sub: 'Every gate you clear adds its silhouette to your collection.',
-    say: 'And every gate you clear joins your shadow army.',
+    say: 'Every gate you clear joins your shadow army.',
   },
-  feed: {
-    title: 'See it from the feed',
-    sub: 'The post shows today’s goal, your rank and how everyone else did.',
-    say: 'Right from the feed, see today’s goal and how everyone did.',
-  },
-  end: { say: 'Umbra Daily. A new gate opens every day.' },
+  end: { say: 'Umbra Daily. A new shadow, every day. Play it now, on Reddit.' },
 };
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -114,26 +100,17 @@ function wavSeconds(file) {
   throw new Error(`No audio in ${file}`);
 }
 
-/** Prepares one clip per narration line: recorded if there is one, otherwise spoken by Windows. */
-function prepareVoice(dir) {
+/** Prepares one clip per narration line: recorded if there is one, otherwise spoken by Kokoro. */
+async function prepareVoice(dir) {
   if (VOICE === 'none') return {};
   const own = (id) => ['wav', 'mp3', 'm4a', 'ogg', 'flac'].map((ext) => path.join(here, 'voice', `${id}.${ext}`)).find((f) => fs.existsSync(f));
   const raw = path.join(dir, 'raw');
   fs.mkdirSync(raw, { recursive: true });
   const unspoken = Object.entries(SCRIPT).filter(([id]) => !own(id));
   if (unspoken.length > 0) {
-    if (process.platform !== 'win32') {
-      console.warn('No narration: record clips into tools/demo/voice, or run on Windows for a built-in voice.');
-      return {};
-    }
-    const list = path.join(raw, 'lines.json');
-    fs.writeFileSync(list, JSON.stringify(unspoken.map(([id, line]) => ({ id, text: line.say }))));
-    const speak = spawnSync(
-      'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-File', path.join(here, 'speak.ps1'), '-List', list, '-OutDir', raw, '-Voice', VOICE],
-      { encoding: 'utf8' }
-    );
-    if (speak.status !== 0) throw new Error(`Speech failed: ${speak.stderr}`);
+    const { speak, KOKORO_VOICE } = await import('./kokoro.mjs');
+    console.log(`Speaking ${unspoken.length} lines with Kokoro (${KOKORO_VOICE})`);
+    await speak(unspoken.map(([id, line]) => ({ id, text: line.say })), raw);
   }
   const clips = {};
   for (const id of Object.keys(SCRIPT)) {
@@ -142,7 +119,7 @@ function prepareVoice(dir) {
     const file = path.join(dir, `${id}.wav`);
     // Trim the silence either end, then bring every line to the same peak
     const edge = 'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.04';
-    ffmpeg(['-i', source, '-af', `${edge},areverse,${edge},areverse,highpass=f=80`, '-ar', '48000', '-ac', '2', trimmed]);
+    ffmpeg(['-i', source, '-af', `${edge},areverse,${edge},areverse,highpass=f=70`, '-ar', '48000', '-ac', '2', trimmed]);
     const peak = Number(/max_volume: (-?[\d.]+) dB/.exec(ffmpeg(['-i', trimmed, '-af', 'volumedetect', '-f', 'null', '-']))?.[1] ?? 0);
     ffmpeg(['-i', trimmed, '-af', `volume=${(-1.5 - peak).toFixed(2)}dB`, file]);
     clips[id] = { file, seconds: wavSeconds(file) };
@@ -211,13 +188,10 @@ function connect(url) {
     );
   });
 }
-
-// ---------- Start the demo server and the browser ----------
-
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'umbra-video-'));
 const framesDir = path.join(work, 'frames');
 fs.mkdirSync(framesDir);
-const clips = prepareVoice(path.join(work, 'voice'));
+const clips = await prepareVoice(path.join(work, 'voice'));
 
 const server = spawn(process.execPath, [path.join(here, 'server.mjs'), repo, String(SERVER_PORT)], { stdio: 'ignore' });
 const chrome = spawn(
@@ -266,7 +240,7 @@ try {
 
   await cdp.send('Page.navigate', { url: `${BASE}/__demo/studio.html` });
   await waitFor(() => run('document.readyState === "complete" && document.fonts.status === "loaded"').catch(() => false), 15000, 'the studio');
-  await run('document.fonts.load("800 76px \'Big Shoulders Stencil Variable\'")');
+  await run(`Promise.all([document.fonts.load("900 168px 'Fraunces Variable'"), document.fonts.load("700 30px 'Outfit Variable'")])`);
 
   // ---------- Input, with a visible finger ----------
 
@@ -306,8 +280,14 @@ try {
     }
   }
 
-  /** Drags by (dx, dy) and pauses before letting go, so the relic stops exactly there. */
-  async function drag(x, y, dx, dy, ms) {
+  /**
+   * Drags by (dx, dy) phone pixels and pauses before letting go, so the relic stops exactly there.
+   * The camera may have zoomed the phone, so the finger travels that much further on screen.
+   */
+  async function drag(x, y, phoneDx, phoneDy, ms) {
+    const zoom = await studio('scale()');
+    const dx = Math.round(phoneDx * zoom);
+    const dy = Math.round(phoneDy * zoom);
     await studio(`touch(${x}, ${y}, 'move')`);
     await sleep(220);
     await studio(`touch(${x}, ${y}, 'down')`);
@@ -361,6 +341,15 @@ try {
     voiceFree = at + clip.seconds * 1000 + LINE_GAP_MS;
   }
 
+  const cue = (kind) => sounds.push({ kind, at: Date.now() });
+
+  /** Moves the camera, with a whoosh. */
+  async function shot(name, settle = 1100) {
+    cue('whoosh');
+    await studio(`shot('${name}')`);
+    await sleep(settle);
+  }
+
   /** Waits for the narration to finish, then lets the picture breathe for ms. */
   async function linger(ms) {
     await sleep(Math.max(0, voiceFree - Date.now()) + ms);
@@ -401,53 +390,47 @@ try {
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 85, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 1 });
   await sleep(300);
 
-  // Title
+  // Cold open: a riser in the dark, then the lamp catches and the name comes into focus
+  await studio(`phone('/__demo/post.html')`);
+  cue('riser');
+  await sleep(1400);
+  cue('impact');
+  const beatFrom = Date.now();
   await studio(`card('title')`);
-  await sleep(700);
+  await sleep(1350);
   await say('title');
-  await sleep(3100);
+  await waitFor(() => studio('ready()').catch(() => false), 20000, 'the feed post');
+  await linger(500);
 
   // The post in the feed
-  await studio(`phone('/__demo/post.html')`);
-  await waitFor(() => studio('ready()').catch(() => false), 20000, 'the feed post');
+  await studio(`shot('tilt')`);
+  cue('whoosh');
   await studio(`card(null)`);
-  await sleep(450);
+  await sleep(500);
   await say('daily');
-  await linger(600);
+  await sleep(1400);
+  await shot('right', 900);
+  await linger(0);
 
   // Open the game
   await tap(['#frame', '#play']);
   await waitFor(() => studio('ready()').catch(() => false), 20000, 'the game');
+  await shot('close', 900);
   await say('goal');
-  await sleep(2600);
-  await scroll(['#help-dialog .sheet-body'], 900, 1100);
-  await sleep(700);
-  await tap(['#help-start']);
-  await sleep(900);
-
-  // Turn it
-  await say('turn');
-  await sleep(900);
   const middle = await locate(['#stage']);
-  await drag(middle.x + 40, middle.y - 30, -90, 0, 1100);
-  await sleep(700);
-  await drag(middle.x + 10, middle.y + 10, -65, -73, 1100);
-  await sleep(1300);
-
-  // A hint
-  await say('hint');
-  await sleep(800);
-  await tap(['#hint-button']);
-  sounds.push({ kind: 'hint', at: Date.now() });
-  await sleep(2600);
+  await drag(middle.x + 40, middle.y - 30, -90, 0, 1000);
+  await sleep(400);
+  await say('spill');
+  await drag(middle.x + 10, middle.y + 10, -65, -73, 1000);
+  await linger(200);
 
   // Spin, holding a step button until the shadow fits
+  await shot('right', 1000);
   await say('spin');
-  await sleep(1000);
   const stopWatching = watchGame();
   const spin = await locate(['[data-move="spin-right"]']);
   await studio(`touch(${spin.x}, ${spin.y}, 'move')`);
-  await sleep(260);
+  await sleep(240);
   await studio(`touch(${spin.x}, ${spin.y}, 'down')`);
   await mouse('mousePressed', spin.x, spin.y, { buttons: 1 });
   // Switch the caption as the shadow nears the outline, so it reads while the fit is held.
@@ -460,51 +443,42 @@ try {
   await mouse('mouseReleased', spin.x, spin.y, { buttons: 0 });
   await studio(`touch(${spin.x}, ${spin.y}, 'up')`);
   await (told ?? say('lock'));
+  await waitFor(() => studio(`has('#game[data-cleared]')`), 15000, 'the clear');
+  cue('impact');
+  await studio('flash()');
   await waitFor(() => studio(`has('#result-dialog[open]')`), 15000, 'the result');
   await stopWatching();
-  await linger(1200);
+  await linger(500);
 
   // The result
   await say('ranks');
-  await sleep(2400);
-  await scroll(['#result-body'], 520, 1400);
-  await sleep(2400);
-
-  // Comment
-  await say('thread');
-  await scroll(['#result-body'], -700, 700);
-  await sleep(700);
-  await tap(['#result-body button|Comment my result']);
-  await sleep(2600);
+  await sleep(1600);
+  await scroll(['#result-body'], 420, 1200);
+  await linger(300);
 
   // Leaderboards
+  await scroll(['#result-body'], -600, 600);
   await say('race');
   await tap(['#result-body button|Leaderboard']);
-  await sleep(2800);
-  await tap(['#tab-streaks']);
-  await sleep(2800);
+  await linger(700);
 
   // A veteran's shadow army
   await say('army');
   await openInPhone('/game.html?user=lantern_keeper');
-  await sleep(900);
   await tap(['#army-button']);
-  await sleep(2600);
-  await scroll(['#army-body'], 260, 1000);
-  await sleep(1600);
+  await sleep(900);
+  await scroll(['#army-body'], 240, 900);
+  await linger(300);
 
-  // Back in the feed
-  await say('feed');
-  await openInPhone('/__demo/post.html');
-  await sleep(1600);
-  await linger(900);
-
-  // End
+  // End card: the lamp catches again, with the call to play
+  cue('riser');
+  await sleep(1300);
+  cue('impact');
+  const beatTo = Date.now();
   await studio(`card('end')`);
-  await sleep(700);
+  await sleep(1300);
   await say('end');
-  await sleep(1200);
-  await linger(1800);
+  await linger(1600);
 
   const stopped = Date.now();
   await cdp.send('Page.stopScreencast');
@@ -538,7 +512,12 @@ try {
   const when = (at) => Math.max(0, (at - start) / 1000);
   const speech = spoken.map(({ id, at }) => ({ file: clips[id].file, start: when(at), end: when(at) + clips[id].seconds }));
   const music = path.join(work, 'music.wav');
-  renderSoundtrack(music, { seconds, speech, sounds: sounds.map(({ kind, at }) => ({ kind, at: when(at) })) });
+  renderSoundtrack(music, {
+    seconds,
+    speech,
+    sounds: sounds.map(({ kind, at }) => ({ kind, at: when(at) })),
+    beat: [when(beatFrom), when(beatTo)],
+  });
 
   const inputs = ['-i', picture, '-i', music];
   const graph = [];
@@ -553,6 +532,7 @@ try {
     '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', output]);
   const voiced = speech.length > 0 ? `${speech.length} narration lines` : 'no narration';
   console.log(`Saved ${output} (${seconds.toFixed(1)} s, ${frames.length} captured frames, ${voiced})`);
+  if (seconds >= LIMIT_SECONDS) console.warn(`Warning: ${seconds.toFixed(1)} s is over the ${LIMIT_SECONDS} s limit. Shorten a scene in SCRIPT.`);
 } finally {
   cdp?.close();
   chrome.kill();

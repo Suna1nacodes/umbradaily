@@ -2,27 +2,41 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Umbra Daily demo studio</title>
+    <title>Umbra Daily trailer studio</title>
     <link rel="stylesheet" href="/__demo/studio.css" />
   </head>
-  <body id="studio">
-    <p class="brand">Umbra Daily</p>
+  <body id="studio" data-shot="away">
+    <div class="sky" aria-hidden="true">
+      <div class="nebula nebula-a"></div>
+      <div class="nebula nebula-b"></div>
+      <div class="stars"></div>
+      <div class="beam"></div>
+      <div class="motes" id="motes"></div>
+    </div>
+
+    <p class="brand"><span class="brand-mark"></span>Umbra Daily</p>
 
     <section class="caption" id="caption" aria-live="polite">
       <h1 class="caption-title" id="caption-title"></h1>
       <p class="caption-sub" id="caption-sub"></p>
     </section>
 
-    <div class="phone">
-      <iframe id="phone" title="Umbra Daily on a phone"></iframe>
+    <div class="rig">
+      <div class="phone" id="phone-body">
+        <iframe id="phone" title="Umbra Daily on a phone"></iframe>
+      </div>
     </div>
 
     <div class="touch" id="touch" aria-hidden="true"></div>
+    <div class="flash" id="flash" aria-hidden="true"></div>
 
     <div class="card" id="card" data-visible>
-      <div class="card-glow" aria-hidden="true"></div>
-      <p class="card-wordmark">Umbra Daily</p>
+      <div class="card-lamp" aria-hidden="true"></div>
+      <div class="card-screen">
+        <p class="card-wordmark">Umbra Daily</p>
+      </div>
       <p class="card-line" id="card-line"></p>
+      <p class="card-cta" id="card-cta"></p>
       <p class="card-meta" id="card-meta"></p>
     </div>
 

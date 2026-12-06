@@ -1,38 +1,43 @@
-@import '@fontsource-variable/big-shoulders-stencil/wght.css';
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/outfit/wght.css';
 
 /*
- * Umbra Daily: a lamp-lit shadow theatre.
- * Warm lamplight means light and you. Cool moonlight means the goal. Shadow is night ink.
- * Primitives were built in OKLCH and are written in hex; every text pair below was measured.
+ * Umbra Daily: twilight lantern.
+ * A dusk-violet night, one glowing paper screen, and shadow cast in the same violet ink as the night.
+ * Gold is light and reward. Iris marks the goal. Rose marks shadow that spills where it should not.
+ * Primitive names are kept from the first palette, so every component follows the new values.
  */
 :root {
   color-scheme: dark;
 
-  /* Night ink, hue 272 */
-  --night-950: #070a1a;
-  --night-900: #0d1226;
-  --night-800: #161c35;
-  --night-700: #252c48;
-  --night-600: #3e4663;
-  --night-400: #8891af;
-  --night-200: #c3cadf;
-  --night-50: #f0f3fc;
+  /* Dusk, hue 285 */
+  --night-950: #0b0720;
+  --night-900: #140d2e;
+  --night-800: #1f1645;
+  --night-700: #2d2260;
+  --night-600: #43357e;
+  --night-400: #a194d1;
+  --night-200: #d9d1f5;
+  --night-50: #f7f4ff;
 
-  /* Lamplight, hue 50 to 82 */
-  --lamp-200: #fcd999;
-  --lamp-300: #fbc369;
-  --lamp-400: #f7a73b;
-  --lamp-600: #c56c21;
-  --lamp-800: #733c1a;
+  /* Lantern gold */
+  --lamp-100: #fff6e0;
+  --lamp-200: #ffe3a8;
+  --lamp-300: #ffd27a;
+  --lamp-400: #ffb43c;
+  --lamp-600: #e3801c;
+  --lamp-700: #b85a12;
+  --lamp-800: #7a3216;
 
-  /* Moonlight, hue 225 to 238 */
-  --moon-300: #7dcaeb;
-  --moon-500: #3d9cd3;
-  --moon-700: #125b8a;
+  /* Iris, the goal */
+  --moon-300: #b9a6ff;
+  --moon-500: #7c5cf0;
+  --moon-700: #4a2fb8;
 
-  /* Ember, for errors and shadow that spills outside the outline */
-  --ember-400: #f47b74;
-  --ember-700: #862723;
+  /* Rose, for spill and errors */
+  --ember-400: #ff6f9f;
+  --ember-500: #f43f7d;
+  --ember-700: #a3124f;
 
   /* Roles. Components use these, never the primitives. */
   --color-bg: var(--night-900);
@@ -40,36 +45,39 @@
   --color-surface: var(--night-800);
   --color-surface-raised: var(--night-700);
   --color-border: var(--night-600);
-  --color-text: var(--night-50); /* 15.1:1 on surface */
-  --color-text-secondary: var(--night-200); /* 10.2:1 on surface */
-  --color-text-muted: var(--night-400); /* 5.4:1 on surface */
+  --color-text: var(--night-50); /* 15.4:1 on surface */
+  --color-text-secondary: var(--night-200); /* 11.4:1 on surface */
+  --color-text-muted: var(--night-400); /* 6.1:1 on surface */
   --color-accent-solid: var(--lamp-400); /* the one filled action per view */
-  --color-accent-text: var(--lamp-300); /* 10.5:1 on surface */
-  --color-on-accent: var(--night-950); /* 9.9:1 on accent-solid */
+  --color-accent-shade: var(--lamp-700); /* the lip under a gold button */
+  --color-accent-text: var(--lamp-300); /* 11.7:1 on surface */
+  --color-on-accent: #2a1400; /* 9.9:1 on accent-solid */
   --color-goal: var(--moon-300);
   --color-goal-strong: var(--moon-500);
-  --color-goal-ink: var(--moon-700); /* dark edge of the goal outline on the lit wall: 5.4:1 on screen-hot, 3.7:1 on screen-mid */
+  --color-goal-ink: var(--moon-700); /* the goal stencil on the lit screen: 8.2:1 on screen-hot */
   --color-you: var(--lamp-600);
   --color-match: var(--night-50);
-  --color-shadow-ink: var(--night-900);
-  --color-spill: var(--ember-700); /* shadow outside the outline: 4.5:1 on screen-mid, 6.7:1 on screen-hot */
-  --color-spill-edge: var(--ember-400); /* keeps a spill visible against screen-edge */
-  --color-screen-hot: var(--lamp-200);
-  --color-screen-mid: var(--lamp-400);
-  --color-screen-edge: var(--lamp-800);
-  --color-danger: var(--ember-400); /* 6.3:1 on surface */
+  --color-shadow-ink: #1c1238;
+  --color-spill: var(--ember-500); /* shadow outside the outline */
+  --color-spill-edge: var(--ember-700);
+  --color-screen-hot: var(--lamp-100);
+  --color-screen-mid: var(--lamp-300);
+  --color-screen-edge: #e9875a;
+  --color-danger: var(--ember-400); /* 6.4:1 on surface */
   --color-focus: var(--lamp-300);
-  --color-material: rgb(13 18 38 / 0.74);
-  --color-scrim: rgb(7 10 26 / 0.66);
+  --color-material: rgb(31 22 69 / 0.72);
+  --color-material-edge: rgb(255 255 255 / 0.1);
+  --color-scrim: rgb(11 7 32 / 0.7);
 
   /* Type */
-  --font-display: 'Big Shoulders Stencil Variable', 'Arial Narrow', Impact, sans-serif;
-  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Outfit Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display-axes: 'SOFT' 100, 'WONK' 0;
   --text-caption: 0.8125rem;
   --text-ui: 0.9375rem;
   --text-body: 1rem;
-  --text-title: 1.25rem;
-  --text-display-s: 1.75rem;
+  --text-title: 1.375rem;
+  --text-display-s: 1.875rem;
   --text-display-m: 2.25rem;
   --text-display-l: 3.25rem;
 
@@ -81,11 +89,12 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
 
-  /* Shape */
-  --radius-s: 8px;
-  --radius-m: 12px;
-  --radius-l: 20px;
+  /* Shape and depth */
+  --radius-s: 10px;
+  --radius-m: 14px;
+  --radius-l: 24px;
   --radius-pill: 999px;
+  --lift: 0 10px 30px -12px rgb(0 0 0 / 0.6), 0 2px 0 0 rgb(255 255 255 / 0.04) inset;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 }
 
@@ -93,7 +102,7 @@
   :root {
     --color-text-muted: var(--night-200);
     --color-border: var(--night-400);
-    --color-material: rgb(13 18 38 / 0.96);
+    --color-material: rgb(31 22 69 / 0.97);
   }
 }
 
@@ -124,38 +133,60 @@ html {
   outline-offset: 3px;
 }
 
-/* The one filled action per view */
+/* Chunky game buttons: a gold face on a darker lip that presses down */
 .button-primary,
 .button-secondary {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 48px;
+  min-height: 52px;
   padding: 0 var(--space-5);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-m);
   border: 1px solid transparent;
-  font: 600 var(--text-body) / 1.2 var(--font-ui);
+  font: 700 1.0625rem / 1.2 var(--font-ui);
+  letter-spacing: 0.01em;
   cursor: pointer;
-  transition-property: scale, background-color;
-  transition-duration: 150ms;
+  transition-property: translate, box-shadow, background-color, filter;
+  transition-duration: 120ms;
   transition-timing-function: ease-out;
   -webkit-tap-highlight-color: transparent;
 }
 
 .button-primary {
-  background: var(--color-accent-solid);
+  background: linear-gradient(180deg, var(--lamp-300), var(--lamp-400) 60%);
   color: var(--color-on-accent);
+  box-shadow:
+    0 4px 0 0 var(--color-accent-shade),
+    0 10px 24px -8px rgb(255 180 60 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.55);
 }
 
 .button-secondary {
-  background: var(--color-surface-raised);
+  background: linear-gradient(180deg, var(--night-600), var(--night-700));
   color: var(--color-text);
+  box-shadow:
+    0 4px 0 0 var(--night-900),
+    inset 0 1px 0 rgb(255 255 255 / 0.14);
 }
 
 .button-primary:not(:disabled):active,
 .button-secondary:not(:disabled):active {
-  scale: 0.96;
+  translate: 0 3px;
+}
+
+.button-primary:not(:disabled):active {
+  box-shadow:
+    0 1px 0 0 var(--color-accent-shade),
+    0 4px 12px -6px rgb(255 180 60 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+
+.button-secondary:not(:disabled):active {
+  box-shadow:
+    0 1px 0 0 var(--night-900),
+    inset 0 1px 0 rgb(255 255 255 / 0.1);
 }
 
 .button-primary:disabled,
@@ -165,10 +196,8 @@ html {
 }
 
 @media (hover: hover) {
-  .button-primary:not(:disabled):hover {
-    background: var(--lamp-300);
-  }
+  .button-primary:not(:disabled):hover,
   .button-secondary:not(:disabled):hover {
-    background: var(--night-600);
+    filter: brightness(1.08);
   }
 }

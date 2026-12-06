@@ -1,22 +1,44 @@
-// Controls for the demo studio. record-video.mjs drives these through the DevTools protocol.
+// Controls for the trailer studio. record-video.mjs drives these through the DevTools protocol.
 (function () {
+  var body = document.body;
   var phone = document.getElementById('phone');
   var touch = document.getElementById('touch');
-  var caption = document.getElementById('caption');
   var captionTitle = document.getElementById('caption-title');
   var captionSub = document.getElementById('caption-sub');
   var card = document.getElementById('card');
   var cardLine = document.getElementById('card-line');
+  var cardCta = document.getElementById('card-cta');
   var cardMeta = document.getElementById('card-meta');
+  var flash = document.getElementById('flash');
 
   var CARDS = {
-    title: { line: 'A daily shadow puzzle for Reddit', meta: 'Reddit Game of the Day Hackathon 2026' },
-    end: { line: 'A new gate opens every day.', meta: 'Play it on r/umbradaily_dev' },
+    title: { line: 'Every shadow hides a shape.', cta: '', meta: '' },
+    end: { line: 'A new gate opens every day.', cta: 'Play free on Reddit', meta: 'r/umbradaily_dev' },
   };
 
-  function frameOrigin() {
-    var box = phone.getBoundingClientRect();
-    return { x: box.left, y: box.top };
+  // Lantern dust drifting up through the sky
+  var motes = document.getElementById('motes');
+  for (var m = 0; m < 34; m++) {
+    var dot = document.createElement('span');
+    dot.style.left = Math.round(Math.random() * 1536) + 'px';
+    dot.style.top = Math.round(200 + Math.random() * 700) + 'px';
+    dot.style.setProperty('--size', (1.5 + Math.random() * 3).toFixed(1) + 'px');
+    dot.style.setProperty('--time', (7 + Math.random() * 8).toFixed(1) + 's');
+    dot.style.setProperty('--delay', (-Math.random() * 12).toFixed(1) + 's');
+    dot.style.setProperty('--dx', Math.round(Math.random() * 120 - 60) + 'px');
+    motes.appendChild(dot);
+  }
+
+  // The game skips its how-to sheet; the trailer explains instead
+  try {
+    localStorage.setItem('umbra:seen-help', '1');
+  } catch (error) {
+    // Storage can be unavailable
+  }
+
+  /** How much the camera has scaled the phone's screen. */
+  function scale() {
+    return phone.getBoundingClientRect().width / phone.offsetWidth || 1;
   }
 
   /** Finds an element through nested frames. Each step is a selector, or "selector|text" to match by text. */
@@ -32,19 +54,20 @@
     return null;
   }
 
-  /** Walks nested frames to an element; x and y are the offset of the document it sits in. */
+  /** Walks nested frames to an element; x and y are where its document starts, in studio pixels. */
   function walk(path) {
-    var origin = frameOrigin();
-    var x = origin.x;
-    var y = origin.y;
+    var frame = phone.getBoundingClientRect();
+    var s = scale();
+    var x = frame.left;
+    var y = frame.top;
     var doc = phone.contentDocument;
     for (var i = 0; i < path.length; i++) {
       var node = doc && find(doc, path[i]);
       if (!node) return null;
-      if (i === path.length - 1) return { node: node, doc: doc, x: x, y: y };
+      if (i === path.length - 1) return { node: node, doc: doc, x: x, y: y, s: s };
       var box = node.getBoundingClientRect();
-      x += box.left;
-      y += box.top;
+      x += box.left * s;
+      y += box.top * s;
       doc = node.contentDocument;
     }
     return null;
@@ -52,12 +75,34 @@
 
   window.studio = {
     caption: function (title, sub) {
-      caption.classList.add('is-out');
+      captionTitle.classList.add('is-out');
+      captionSub.classList.remove('is-in');
       window.setTimeout(function () {
-        captionTitle.textContent = title;
+        captionTitle.classList.remove('is-out', 'is-in');
+        captionTitle.textContent = '';
+        (title || '').split(' ').forEach(function (word, i) {
+          var span = document.createElement('span');
+          span.className = 'word';
+          span.style.setProperty('--i', String(i));
+          span.textContent = word;
+          captionTitle.appendChild(span);
+          captionTitle.appendChild(document.createTextNode(' '));
+        });
         captionSub.textContent = sub || '';
-        caption.classList.remove('is-out');
-      }, 280);
+        void captionTitle.offsetWidth;
+        captionTitle.classList.add('is-in');
+        if (sub) captionSub.classList.add('is-in');
+      }, 260);
+    },
+
+    shot: function (name) {
+      body.dataset.shot = name;
+    },
+
+    flash: function () {
+      flash.classList.remove('is-on');
+      void flash.offsetWidth;
+      flash.classList.add('is-on');
     },
 
     card: function (kind) {
@@ -66,6 +111,7 @@
         return;
       }
       cardLine.textContent = CARDS[kind].line;
+      cardCta.textContent = CARDS[kind].cta;
       cardMeta.textContent = CARDS[kind].meta;
       card.classList.remove('is-lit');
       card.dataset.visible = '';
@@ -76,6 +122,8 @@
     phone: function (url) {
       phone.src = url;
     },
+
+    scale: scale,
 
     /** True once the page in the phone has finished starting. */
     ready: function () {
@@ -102,7 +150,10 @@
       var cy = box.top + box.height / 2;
       var hit = found.doc.elementFromPoint(cx, cy);
       if (!hit || (hit !== found.node && !found.node.contains(hit))) return null;
-      return { x: found.x + cx, y: found.y + cy };
+      var sx = found.x + cx * found.s;
+      var sy = found.y + cy * found.s;
+      if (sx < 0 || sy < 0 || sx > 1536 || sy > 864) return null;
+      return { x: sx, y: sy };
     },
 
     /**
@@ -115,8 +166,8 @@
       var node = found.node;
       var view = found.doc.defaultView;
       var box = node.getBoundingClientRect();
-      var fx = found.x + box.left + box.width / 2;
-      var fy = found.y + box.top + box.height / 2;
+      var fx = found.x + (box.left + box.width / 2) * found.s;
+      var fy = found.y + (box.top + box.height / 2) * found.s;
       var travel = Math.max(-160, Math.min(160, dy * 0.5));
       var from = node.scrollTop;
       var start = 0;

@@ -25,6 +25,8 @@
         <symbol id="i-spin-right" viewBox="0 0 24 24"><path d="M19 9.5A7.5 7.5 0 1 0 18 16" /><path d="M19.5 4.5v5h-5" /></symbol>
         <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></symbol>
         <symbol id="i-open" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" /></symbol>
+        <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" /></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5M9.5 2.5h5" /></symbol>
         <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c.5 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.3 2-4.3.3 1.6 1 2.6 2 3 0-3.2.4-6 1-8.7z" /></symbol>
       </defs>
     </svg>
@@ -37,7 +39,7 @@
         <div class="brand">
           <h1 class="wordmark">Umbra</h1>
           <p class="gate-meta">
-            <span id="gate-label">Gate</span>
+            <span class="gate-chip" id="gate-label">Gate</span>
             <span class="difficulty" id="difficulty" data-level="1">
               <span class="pips" aria-hidden="true"><i></i><i></i><i></i></span>
               <span id="difficulty-label"></span>
@@ -60,21 +62,20 @@
       </div>
 
       <section class="readout" aria-label="Your progress">
-        <div class="readout-item">
-          <span class="readout-label">Time</span>
-          <span class="readout-row">
-            <span class="readout-value" id="timer">0:00</span>
-            <span class="penalty" id="penalty" hidden></span>
-          </span>
+        <div class="readout-time">
+          <svg class="readout-icon" aria-hidden="true"><use href="#i-clock" /></svg>
+          <span class="visually-hidden">Time</span>
+          <span class="readout-value" id="timer">0:00</span>
+          <span class="penalty" id="penalty" hidden></span>
         </div>
-        <div class="readout-item readout-match">
-          <span class="readout-label" id="match-label">Match</span>
-          <span class="readout-row">
+        <div class="readout-match">
+          <div class="readout-row">
+            <span class="readout-label" id="match-label">Match</span>
             <span class="readout-value" id="match-value">0%</span>
-          </span>
+          </div>
           <div class="meter" aria-hidden="true">
             <div class="meter-fill" id="meter-fill"></div>
-            <div class="meter-goal" id="meter-goal"></div>
+            <div class="meter-goal" id="meter-goal"><svg><use href="#i-star" /></svg></div>
           </div>
           <span class="meter-note" id="meter-note">Clears at 85%</span>
         </div>
@@ -100,20 +101,20 @@
       </div>
 
       <nav class="toolbar" aria-label="Game">
-        <button class="tool" id="hint-button" type="button">
-          <svg aria-hidden="true"><use href="#i-hint" /></svg>
+        <button class="tool tool-hint" id="hint-button" type="button">
+          <span class="tool-well"><svg aria-hidden="true"><use href="#i-hint" /></svg><span class="tool-badge" id="hint-count" aria-hidden="true">3</span></span>
           <span id="hint-label">Hint</span>
         </button>
-        <button class="tool" id="result-button" type="button" hidden aria-haspopup="dialog">
-          <svg aria-hidden="true"><use href="#i-result" /></svg>
+        <button class="tool tool-result" id="result-button" type="button" hidden aria-haspopup="dialog">
+          <span class="tool-well"><svg aria-hidden="true"><use href="#i-result" /></svg></span>
           <span>Result</span>
         </button>
         <button class="tool" id="board-button" type="button" aria-haspopup="dialog">
-          <svg aria-hidden="true"><use href="#i-board" /></svg>
+          <span class="tool-well"><svg aria-hidden="true"><use href="#i-board" /></svg></span>
           <span>Leaderboard</span>
         </button>
         <button class="tool" id="army-button" type="button" aria-haspopup="dialog">
-          <svg aria-hidden="true"><use href="#i-army" /></svg>
+          <span class="tool-well"><svg aria-hidden="true"><use href="#i-army" /></svg></span>
           <span>Army</span>
         </button>
       </nav>
@@ -159,7 +160,7 @@
         <button class="icon-button" type="button" data-close aria-label="Close how to play"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
       </div>
       <div class="sheet-body">
-        <svg class="help-art" viewBox="0 0 320 128" role="img" aria-label="A lamp shines past the relic, and the relic’s shadow fills a blue outline on the screen.">
+        <svg class="help-art" viewBox="0 0 320 128" role="img" aria-label="A lamp shines past the relic, and the relic’s shadow fills a violet outline on the screen.">
           <defs>
             <radialGradient id="art-screen" cx="0.45" cy="0.38" r="0.8">
               <stop offset="0" class="art-stop-hot" />
@@ -187,7 +188,7 @@
         </svg>
         <ol class="steps">
           <li><strong>Drag to turn the relic.</strong> Drag anywhere on the screen. Arrow keys work too.</li>
-          <li><strong>Fill the blue outline with its shadow.</strong> Dark shadow inside the outline counts. Red means shadow is spilling outside.</li>
+          <li><strong>Fill the violet outline with its shadow.</strong> Dark shadow inside the outline counts. Pink stripes mean shadow is spilling outside.</li>
           <li><strong>Hold the fit to clear the gate.</strong> At <span data-clears-at>85%</span>, hold still for a moment and the shadow locks in.</li>
         </ol>
         <div class="help-actions">

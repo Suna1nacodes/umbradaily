@@ -28,7 +28,7 @@ import type { ResultView } from './game/panels';
 import { announce, byId, shortDate, toast, wireDialog } from './game/ui';
 
 const LOCK_SECONDS = 0.5;
-const FILL_LINE = 'Fill the blue outline with the shadow';
+const FILL_LINE = 'Fill the violet outline with the shadow';
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const HINT_TEXT: Record<HintMove, string> = {
@@ -69,6 +69,7 @@ const meterNote = byId('meter-note', HTMLSpanElement);
 const pad = byId('pad', HTMLDivElement);
 const hintButton = byId('hint-button', HTMLButtonElement);
 const hintLabel = byId('hint-label', HTMLSpanElement);
+const hintCount = byId('hint-count', HTMLSpanElement);
 const resultButton = byId('result-button', HTMLButtonElement);
 const boardButton = byId('board-button', HTMLButtonElement);
 const armyButton = byId('army-button', HTMLButtonElement);
@@ -264,7 +265,9 @@ async function boot(): Promise<void> {
 
   const renderHints = () => {
     const left = MAX_HINTS - hintsUsed;
-    hintLabel.textContent = left > 0 ? `Hint (${left} left)` : 'No hints left';
+    hintLabel.textContent = left > 0 ? 'Hint' : 'No hints';
+    hintCount.textContent = String(left);
+    hintButton.setAttribute('aria-label', left > 0 ? `Hint, ${left} left` : 'No hints left');
     hintButton.disabled = left <= 0 || phase === 'cleared';
     penaltyEl.hidden = hintsUsed === 0;
     penaltyEl.textContent = `+${formatClock(hintsUsed * HINT_PENALTY_SECONDS)}`;
@@ -314,7 +317,7 @@ async function boot(): Promise<void> {
         else outside += 1;
       }
     }
-    if (outside > targetCells * 0.3 && inside > targetCells * 0.35) return 'Red shows spill. Turn to tuck it in.';
+    if (outside > targetCells * 0.3 && inside > targetCells * 0.35) return 'Pink shows spill. Turn to tuck it in.';
     if (hintsUsed < MAX_HINTS && elapsedSeconds() > 30 && score < 0.6) return 'Stuck? A hint shows the way to turn.';
     return FILL_LINE;
   };
@@ -323,6 +326,7 @@ async function boot(): Promise<void> {
     const percent = Math.round(value * 100);
     matchValue.textContent = `${percent}%`;
     meterFill.style.width = `${Math.min(100, percent)}%`;
+    game.toggleAttribute('data-near', value >= gate.threshold);
     for (const step of [50, 75]) {
       if (percent >= step && announced < step) {
         announced = step;

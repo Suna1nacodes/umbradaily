@@ -97,19 +97,32 @@ svg {
 .wordmark {
   margin: 0;
   font: 800 var(--text-display-s) / 1 var(--font-display);
-  letter-spacing: 0.01em;
-  color: var(--color-accent-text);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.01em;
+  background: linear-gradient(180deg, var(--lamp-200) 10%, var(--lamp-400) 70%, var(--lamp-600));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgb(11 7 32 / 0.9)) drop-shadow(0 0 14px rgb(255 180 60 / 0.35));
 }
 
 .gate-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-3);
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-ui);
-  font-weight: 500;
+  gap: var(--space-1) var(--space-2);
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-caption);
+  font-weight: 600;
   color: var(--color-text-secondary);
+}
+
+.gate-chip {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px var(--color-material-edge);
+  color: var(--color-text);
 }
 
 .difficulty {
@@ -134,6 +147,7 @@ svg {
 .difficulty[data-level='2'] .pips i:nth-child(-n + 2),
 .difficulty[data-level='3'] .pips i {
   background: var(--color-accent-solid);
+  box-shadow: 0 0 6px rgb(255 180 60 / 0.7);
 }
 
 .topbar-actions {
@@ -150,12 +164,15 @@ svg {
   padding: 0;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
-  background: var(--color-material);
+  background: linear-gradient(180deg, rgb(67 53 126 / 0.85), rgb(31 22 69 / 0.85));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 3px 0 rgb(11 7 32 / 0.8);
   backdrop-filter: blur(16px) saturate(140%);
   color: var(--color-text);
   cursor: pointer;
-  transition-property: scale, background-color;
-  transition-duration: 150ms;
+  transition-property: translate, box-shadow, filter;
+  transition-duration: 120ms;
   transition-timing-function: ease-out;
   -webkit-tap-highlight-color: transparent;
 }
@@ -166,12 +183,15 @@ svg {
 }
 
 .icon-button:active {
-  scale: 0.96;
+  translate: 0 2px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 1px 0 rgb(11 7 32 / 0.8);
 }
 
 @media (hover: hover) {
   .icon-button:hover {
-    background: var(--color-surface-raised);
+    filter: brightness(1.15);
   }
 }
 
@@ -185,6 +205,7 @@ svg {
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   border-radius: var(--radius-m);
   background: var(--color-material);
+  box-shadow: inset 0 0 0 1px var(--color-material-edge);
   backdrop-filter: blur(16px) saturate(140%);
   font-size: var(--text-ui);
   color: var(--color-text-secondary);
@@ -212,91 +233,137 @@ svg {
   cursor: pointer;
 }
 
-/* ---------- Time and match ---------- */
+/* ---------- The HUD plate: time on the left, match on the right ---------- */
 
 .readout {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+  border-radius: var(--radius-l);
+  background: linear-gradient(180deg, rgb(45 34 96 / 0.78), rgb(20 13 46 / 0.78));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 0 0 1px rgb(255 255 255 / 0.05),
+    0 12px 30px -14px rgb(0 0 0 / 0.8);
+  backdrop-filter: blur(18px) saturate(150%);
 }
 
-.readout-item {
+.readout-time {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+  border-radius: var(--radius-m);
+  background: rgb(11 7 32 / 0.55);
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.45);
 }
 
-.readout-label {
-  font-size: var(--text-caption);
-  font-weight: 500;
-  color: var(--color-text-secondary);
+.readout-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--color-accent-text);
 }
 
 .readout-row {
   display: flex;
   align-items: baseline;
+  justify-content: space-between;
   gap: var(--space-2);
 }
 
+.readout-label {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
 .readout-value {
-  font: 700 var(--text-display-m) / 1 var(--font-display);
+  font: 700 1.75rem / 1.1 var(--font-ui);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
 }
 
 .penalty {
-  font-size: var(--text-ui);
-  font-weight: 600;
+  font-size: var(--text-caption);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--color-accent-text);
+  color: var(--color-danger);
 }
 
 .readout-match {
-  align-items: flex-end;
-  width: min(11rem, 45%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(12.5rem, 52%);
+}
+
+.readout-match .readout-value {
+  font-size: 1.375rem;
 }
 
 .meter-note {
-  margin-top: var(--space-1);
-  font-size: var(--text-caption);
-  font-weight: 500;
-  color: var(--color-text-secondary);
+  align-self: flex-end;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
   white-space: nowrap;
 }
 
+/* A chunky bar with a star at the line the gate clears at */
 .meter {
   position: relative;
-  width: 100%;
-  height: 6px;
-  margin-top: var(--space-2);
-  border-radius: 3px;
-  background: var(--color-surface-raised);
+  height: 12px;
+  border-radius: 6px;
+  background: rgb(11 7 32 / 0.75);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.6);
 }
 
 .meter-fill {
   width: 0;
   height: 100%;
   border-radius: inherit;
-  background: var(--color-goal);
-  transition-property: width, background-color;
+  background: linear-gradient(90deg, var(--moon-700), var(--moon-500) 60%, var(--moon-300));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+  transition-property: width;
   transition-duration: 120ms;
   transition-timing-function: linear;
 }
 
 .meter-goal {
   position: absolute;
-  top: -4px;
-  bottom: -4px;
-  width: 2px;
-  margin-inline-start: -1px;
-  border-radius: 1px;
-  background: var(--color-text);
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  color: var(--night-400);
+  transition: color 200ms ease-out, scale 200ms var(--ease-out);
 }
 
+.meter-goal svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--night-800);
+  stroke-width: 1.8;
+}
+
+.game[data-near] .meter-fill,
 .game[data-locking] .meter-fill,
 .game[data-cleared] .meter-fill {
-  background: var(--color-accent-solid);
+  background: linear-gradient(90deg, var(--lamp-600), var(--lamp-400) 60%, var(--lamp-200));
+}
+
+.game[data-near] .meter-goal,
+.game[data-cleared] .meter-goal {
+  color: var(--lamp-200);
+  scale: 1.15;
+}
+
+.game[data-near] .meter-goal svg,
+.game[data-cleared] .meter-goal svg {
+  fill: var(--lamp-400);
+  filter: drop-shadow(0 0 6px rgb(255 180 60 / 0.9));
 }
 
 .game[data-locking] #match-label,
@@ -318,15 +385,32 @@ svg {
 
 .coach,
 .callout {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: 0;
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
   border-radius: var(--radius-pill);
-  background: var(--color-material);
+  background: linear-gradient(180deg, rgb(45 34 96 / 0.9), rgb(20 13 46 / 0.9));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 8px 20px -10px rgb(0 0 0 / 0.8);
   backdrop-filter: blur(16px) saturate(140%);
   font-size: var(--text-ui);
-  font-weight: 500;
+  font-weight: 600;
   text-align: center;
   text-wrap: balance;
+}
+
+/* A small lantern light marks the coach line */
+.coach::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lamp-300);
+  box-shadow: 0 0 8px 2px rgb(255 180 60 / 0.7);
 }
 
 .coach {
@@ -338,11 +422,9 @@ svg {
 }
 
 .callout {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  border: 1px solid var(--color-goal-strong);
-  font-weight: 600;
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-goal-strong),
+    0 0 24px -4px rgb(124 92 240 / 0.7);
   color: var(--color-goal);
 }
 
@@ -374,24 +456,27 @@ svg {
 
 .pad {
   display: grid;
-  grid-template-columns: repeat(3, 44px);
-  grid-auto-rows: 44px;
-  gap: 6px;
+  grid-template-columns: repeat(3, 46px);
+  grid-auto-rows: 46px;
+  gap: 8px;
 }
 
 .pad-button {
   display: grid;
   place-items: center;
   padding: 0;
-  border: 1px solid rgb(255 255 255 / 0.06);
-  border-radius: var(--radius-m);
-  background: var(--color-material);
-  backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, var(--night-600), var(--night-800) 75%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 3px 0 rgb(11 7 32 / 0.9),
+    0 6px 14px -6px rgb(0 0 0 / 0.7);
   color: var(--color-text);
   cursor: pointer;
   touch-action: none;
-  transition-property: scale, background-color;
-  transition-duration: 150ms;
+  transition-property: translate, box-shadow, color;
+  transition-duration: 100ms;
   transition-timing-function: ease-out;
   -webkit-tap-highlight-color: transparent;
 }
@@ -399,11 +484,16 @@ svg {
 .pad-button svg {
   width: 22px;
   height: 22px;
+  stroke-width: 2.4;
 }
 
 .pad-button:active {
-  scale: 0.96;
-  background: var(--color-surface-raised);
+  translate: 0 2px;
+  color: var(--lamp-300);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 1px 0 rgb(11 7 32 / 0.9),
+    0 0 14px rgb(255 180 60 / 0.45);
 }
 
 .game:not([data-spin]) .spin-only,
@@ -411,18 +501,21 @@ svg {
   visibility: hidden;
 }
 
-/* ---------- Toolbar ---------- */
+/* ---------- Toolbar: three round wells on a floating dock ---------- */
 
 .toolbar {
   display: flex;
   gap: var(--space-1);
   align-self: center;
-  width: min(100%, 26rem);
-  padding: var(--space-1);
-  border: 1px solid rgb(255 255 255 / 0.06);
+  width: min(100%, 24rem);
+  padding: var(--space-2) var(--space-2) var(--space-1);
   border-radius: var(--radius-l);
-  background: var(--color-material);
-  backdrop-filter: blur(20px) saturate(140%);
+  background: linear-gradient(180deg, rgb(45 34 96 / 0.82), rgb(20 13 46 / 0.86));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 0 0 1px rgb(255 255 255 / 0.05),
+    0 14px 30px -12px rgb(0 0 0 / 0.85);
+  backdrop-filter: blur(20px) saturate(150%);
 }
 
 .tool {
@@ -431,20 +524,17 @@ svg {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-height: 52px;
-  padding: var(--space-1) var(--space-2);
+  gap: 4px;
+  min-height: 60px;
+  padding: 0 var(--space-1) var(--space-1);
   border: 0;
-  border-radius: calc(var(--radius-l) - var(--space-1));
+  border-radius: var(--radius-m);
   background: transparent;
   color: var(--color-text-secondary);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  transition-property: scale, background-color, color;
-  transition-duration: 150ms;
-  transition-timing-function: ease-out;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -452,18 +542,68 @@ svg {
   display: none;
 }
 
-.tool svg {
-  width: 22px;
-  height: 22px;
+.tool-well {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, var(--night-600), var(--night-700) 80%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 3px 0 rgb(11 7 32 / 0.9);
+  color: var(--color-text);
+  transition-property: translate, box-shadow;
+  transition-duration: 100ms;
+  transition-timing-function: ease-out;
 }
 
-.tool:not(:disabled):active {
-  scale: 0.96;
+.tool-well svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* The hint is the one you reach for when stuck, so it carries the gold */
+.tool-hint .tool-well,
+.tool-result .tool-well {
+  background: radial-gradient(circle at 50% 30%, var(--lamp-200), var(--lamp-400) 70%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    0 3px 0 var(--color-accent-shade),
+    0 0 16px -2px rgb(255 180 60 / 0.6);
+  color: var(--color-on-accent);
+}
+
+.tool-badge {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--ember-500);
+  box-shadow: 0 0 0 2px var(--night-800);
+  color: #fff;
+  font: 800 0.6875rem / 1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.tool:not(:disabled):active .tool-well {
+  translate: 0 2px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 0 rgb(11 7 32 / 0.9);
 }
 
 .tool:disabled {
   cursor: default;
   opacity: 0.5;
+}
+
+.tool:disabled .tool-badge {
+  display: none;
 }
 
 #result-button {
@@ -472,8 +612,11 @@ svg {
 
 @media (hover: hover) {
   .tool:not(:disabled):hover {
-    background: rgb(255 255 255 / 0.06);
     color: var(--color-text);
+  }
+
+  .tool:not(:disabled):hover .tool-well {
+    filter: brightness(1.12);
   }
 }
 
@@ -516,10 +659,15 @@ dialog.sheet {
   max-height: min(90dvh, 46rem);
   margin: auto auto 0;
   padding: 0;
-  border: 1px solid rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.1);
   border-bottom: 0;
   border-radius: var(--radius-l) var(--radius-l) 0 0;
-  background: var(--color-surface);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgb(124 92 240 / 0.22), transparent 70%),
+    linear-gradient(180deg, var(--night-800), var(--night-900));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 -20px 60px -20px rgb(0 0 0 / 0.8);
   color: var(--color-text);
   overflow: hidden;
 }
@@ -592,11 +740,14 @@ dialog.sheet::backdrop {
 
 .sheet-title {
   margin: 0;
-  font: 700 var(--text-title) / 1.25 var(--font-ui);
+  font: 800 var(--text-title) / 1.2 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  color: var(--color-accent-text);
 }
 
 .sheet .icon-button {
-  background: transparent;
+  width: 40px;
+  height: 40px;
   backdrop-filter: none;
   color: var(--color-text-secondary);
 }
@@ -609,7 +760,8 @@ dialog.sheet::backdrop {
 
 .section-title {
   margin: var(--space-5) 0 var(--space-2);
-  font: 700 var(--text-body) / 1.3 var(--font-ui);
+  font: 800 1.0625rem / 1.3 var(--font-display);
+  font-variation-settings: var(--display-axes);
 }
 
 /* ---------- Result ---------- */
@@ -634,12 +786,16 @@ dialog.sheet::backdrop {
     var(--color-screen-mid) 58%,
     var(--color-screen-edge)
   );
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25);
+  box-shadow:
+    inset 0 0 0 3px var(--lamp-600),
+    inset 0 0 0 5px rgb(11 7 32 / 0.5),
+    0 0 30px -4px rgb(255 180 60 / 0.55);
   overflow: hidden;
 }
 
 .rank-glyph {
-  font: 900 6.5rem / 1 var(--font-display);
+  font: 900 6rem / 1 var(--font-display);
+  font-variation-settings: var(--display-axes);
   color: var(--color-shadow-ink);
   translate: 0 0.05em;
   text-shadow: 0 0 6px rgb(13 18 38 / 0.35);
@@ -661,7 +817,8 @@ dialog.sheet::backdrop {
 
 .result-time {
   margin: 0;
-  font: 800 var(--text-display-l) / 1 var(--font-display);
+  font: 800 var(--text-display-l) / 1 var(--font-ui);
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--color-accent-text);
 }
@@ -973,13 +1130,36 @@ dialog.sheet::backdrop {
 
 .board-row.is-you {
   border-color: var(--color-accent-solid);
-  background: var(--color-surface-raised);
+  background: linear-gradient(90deg, rgb(255 180 60 / 0.16), var(--color-surface-raised));
 }
 
 .board-pos {
-  font: 700 1.125rem / 1 var(--font-display);
+  font: 800 1.0625rem / 1 var(--font-ui);
   font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
+}
+
+/* Medals for the top three */
+.board:not(.board-you) > :nth-child(-n + 3) .board-pos {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  color: var(--night-950);
+}
+
+.board:not(.board-you) > :nth-child(1) .board-pos {
+  background: radial-gradient(circle at 35% 30%, var(--lamp-100), var(--lamp-400));
+  box-shadow: 0 0 10px rgb(255 180 60 / 0.55);
+}
+
+.board:not(.board-you) > :nth-child(2) .board-pos {
+  background: radial-gradient(circle at 35% 30%, #ffffff, #b8b2d6);
+}
+
+.board:not(.board-you) > :nth-child(3) .board-pos {
+  background: radial-gradient(circle at 35% 30%, #ffd2b8, #d07a4a);
 }
 
 .board-name {
@@ -1005,7 +1185,8 @@ dialog.sheet::backdrop {
   height: 1.75rem;
   border-radius: 6px;
   background: var(--color-bg);
-  font: 800 1.0625rem / 1 var(--font-display);
+  font: 900 1.0625rem / 1 var(--font-display);
+  font-variation-settings: var(--display-axes);
   color: var(--rank-color, var(--color-text));
 }
 
@@ -1019,7 +1200,7 @@ dialog.sheet::backdrop {
   gap: var(--space-1);
   min-width: 3rem;
   justify-content: flex-end;
-  font: 700 1.25rem / 1 var(--font-display);
+  font: 700 1.125rem / 1 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1047,7 +1228,8 @@ dialog.sheet::backdrop {
   gap: var(--space-1);
   padding: var(--space-2);
   border-radius: var(--radius-m);
-  background: var(--color-bg);
+  background: radial-gradient(circle at 50% 35%, rgb(124 92 240 / 0.22), var(--color-bg) 70%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
 }
 
 .army-tile canvas {
@@ -1131,7 +1313,7 @@ dialog.sheet::backdrop {
   height: 2rem;
   border-radius: 50%;
   background: var(--color-surface-raised);
-  font: 800 1.125rem / 1 var(--font-display);
+  font: 800 1.0625rem / 1 var(--font-ui);
   color: var(--color-accent-text);
 }
 
@@ -1180,36 +1362,39 @@ dialog.sheet::backdrop {
   height: auto;
   margin-bottom: var(--space-4);
   border-radius: var(--radius-m);
-  background: var(--color-bg-deep);
+  background: radial-gradient(90% 120% at 10% 50%, rgb(124 92 240 / 0.3), var(--color-bg-deep) 70%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
   stroke: none;
 }
 
 .art-beam {
-  fill: rgb(247 167 59 / 0.14);
+  fill: rgb(255 180 60 / 0.16);
 }
 
 .art-glow {
-  fill: rgb(247 167 59 / 0.28);
+  fill: rgb(255 180 60 / 0.32);
 }
 
 .art-lamp {
-  fill: var(--lamp-200);
+  fill: var(--lamp-100);
 }
 
 .art-relic-top {
-  fill: #6fb5a8;
+  fill: #d7a8ff;
 }
 
 .art-relic-left {
-  fill: #2f7d70;
+  fill: #9a5fe0;
 }
 
 .art-relic-right {
-  fill: #1e5a51;
+  fill: #6a37b8;
 }
 
 .art-frame {
   fill: var(--night-700);
+  stroke: var(--lamp-600);
+  stroke-width: 1.5;
 }
 
 .art-stop-hot {
@@ -1227,7 +1412,7 @@ dialog.sheet::backdrop {
 .art-hatch-line {
   stroke: var(--color-goal-ink);
   stroke-width: 1.4;
-  stroke-opacity: 0.6;
+  stroke-opacity: 0.45;
 }
 
 .art-ink {
@@ -1243,8 +1428,8 @@ dialog.sheet::backdrop {
 
 .art-outline {
   fill: none;
-  stroke: var(--color-goal);
-  stroke-width: 2;
+  stroke: var(--color-goal-ink);
+  stroke-width: 2.5;
 }
 
 .art-label {
@@ -1303,12 +1488,16 @@ dialog.sheet::backdrop {
 
 @media (max-width: 22rem) {
   .readout-value {
-    font-size: var(--text-display-s);
+    font-size: 1.5rem;
+  }
+
+  .readout {
+    padding-inline: var(--space-2) var(--space-3);
   }
 
   .pad {
-    grid-template-columns: repeat(3, 40px);
-    grid-auto-rows: 40px;
+    grid-template-columns: repeat(3, 42px);
+    grid-auto-rows: 42px;
   }
 
   .rank-plate {

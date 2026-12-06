@@ -24,7 +24,7 @@ body {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #fcd999, #f7a73b 60%, #733c1a);
+  background: radial-gradient(circle at 40% 35%, #fff6e0, #ffb43c 55%, #7c5cf0);
 }
 
 .post {

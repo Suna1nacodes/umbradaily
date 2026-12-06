@@ -149,16 +149,48 @@ export function drawFitted(
   ctx.drawImage(art, width / 2 - centreX, height / 2 - centreY);
 }
 
-/** A lamp-lit screen: hot in the upper middle, falling off to the edges. */
+/** A lantern-lit paper screen: hot in the upper middle, warming to coral at the edges, with fibres. */
 export function drawScreen(ctx: CanvasRenderingContext2D, width: number, height: number): void {
-  const gradient = ctx.createRadialGradient(
-    width * 0.45, height * 0.38, Math.min(width, height) * 0.05,
-    width * 0.5, height * 0.5, Math.max(width, height) * 0.75
-  );
-  gradient.addColorStop(0, token('--color-screen-hot', '#fcd999'));
-  gradient.addColorStop(0.55, token('--color-screen-mid', '#f7a73b'));
-  gradient.addColorStop(1, token('--color-screen-edge', '#733c1a'));
+  const short = Math.min(width, height);
+  const long = Math.max(width, height);
+  const gradient = ctx.createRadialGradient(width * 0.44, height * 0.38, short * 0.04, width * 0.5, height * 0.5, long * 0.78);
+  gradient.addColorStop(0, token('--color-screen-hot', '#fff6e0'));
+  gradient.addColorStop(0.5, token('--color-screen-mid', '#ffd27a'));
+  gradient.addColorStop(1, token('--color-screen-edge', '#e9875a'));
   ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, width, height);
+
+  // Paper fibres and grain, the same every time
+  let seed = 23;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  ctx.save();
+  ctx.strokeStyle = '#7a3216';
+  ctx.lineWidth = Math.max(0.6, width / 900);
+  ctx.globalAlpha = 0.07;
+  ctx.beginPath();
+  for (let i = 0; i < 260; i++) {
+    const x = rand() * width;
+    const y = rand() * height;
+    const length = width * (0.01 + rand() * 0.035);
+    const angle = rand() * Math.PI;
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + Math.cos(angle) * length * 0.5 + (rand() - 0.5) * length * 0.3, y + Math.sin(angle) * length * 0.5, x + Math.cos(angle) * length, y + Math.sin(angle) * length);
+  }
+  ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.globalAlpha = 0.08;
+  const grain = Math.max(1, width / 500);
+  for (let i = 0; i < 700; i++) ctx.fillRect(rand() * width, rand() * height, grain, grain);
+  ctx.restore();
+
+  // A soft vignette, so the light falls off before the frame
+  const vignette = ctx.createRadialGradient(width / 2, height / 2, short * 0.38, width / 2, height / 2, long * 0.74);
+  vignette.addColorStop(0, 'rgb(122 50 22 / 0)');
+  vignette.addColorStop(1, 'rgb(110 30 50 / 0.38)');
+  ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, width, height);
 }
 
