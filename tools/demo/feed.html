@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Umbra Daily local demo</title>
+    <link rel="stylesheet" href="/__demo/feed.css" />
+  </head>
+  <body id="feed">
+    <main class="column">
+      <p class="note">Local demo. The card below is the post as it appears in a Reddit feed (512px tall). The server running it is the game’s real API with an in-memory Redis.</p>
+      <article class="post">
+        <h1 class="post-title" id="post-title">Umbra Daily</h1>
+        <iframe class="post-frame" id="frame" title="Umbra Daily post"></iframe>
+      </article>
+
+      <section class="panel" aria-labelledby="who-title">
+        <h2 id="who-title">Open the post as</h2>
+        <ul class="links" id="links"></ul>
+        <button type="button" id="reset">Reset demo data</button>
+      </section>
+
+      <section class="panel" aria-labelledby="activity-title">
+        <h2 id="activity-title">What the app sent to Reddit</h2>
+        <ol class="activity" id="activity"><li>Nothing yet. Comments, flair and reminders show up here.</li></ol>
+      </section>
+    </main>
+    <script src="/__demo/shim.js"></script>
+    <script src="/__demo/feed.js"></script>
+  </body>
+</html>
